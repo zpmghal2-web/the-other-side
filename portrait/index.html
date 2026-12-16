@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ten Things Your Music Knows About You</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A portrait in ten traits, drawn from 2,160 songs. Tap each one to see what's underneath.">
+<meta property="og:title" content="Ten Things Your Music Knows About You">
+<meta property="og:description" content="A portrait in ten traits, drawn from 2,160 songs. Tap each one to see what's underneath.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a1d14;--fg:#f1e8d6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140d09}
+body{font:16px/1.5 "Courier Prime","Courier New",monospace;-webkit-font-smoothing:antialiased;color:var(--fg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#backdrop{position:fixed;inset:0;background:var(--bg);transition:background 1.2s ease}
+#backdrop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(10,5,2,.5))}
+#frame{position:fixed;left:50%;top:50%;height:min(100dvh - 32px,920px);aspect-ratio:9/16;max-width:calc(100vw - 32px);transform:translate(-50%,-50%);border-radius:20px;overflow:hidden;background:var(--bg);color:var(--fg);transition:background 1.1s ease,color 1.1s ease;box-shadow:0 40px 80px -30px #000,0 0 0 1px #ffffff10}
+@media (max-width:600px),(max-height:560px){#frame{left:0;top:0;transform:none;width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}}
+#bars{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:4px;z-index:20;pointer-events:none}
+#bars i{flex:1;height:2.5px;border-radius:2px;background:currentColor;opacity:.2;position:relative;overflow:hidden}
+#bars i b{position:absolute;inset:0;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+#bars i.done b{transform:none}#bars i.cur b{transform:scaleX(.5)}#bars i.cur.open b{transform:none}
+#bars i.cur{opacity:.45}
+.card{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:calc(env(safe-area-inset-top) + 40px) 28px 116px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+.card::-webkit-scrollbar{display:none}
+.card.on{opacity:1;visibility:visible;transition:opacity .9s ease .1s}
+.in{margin:auto 0;width:100%}
+.a{opacity:0;transform:translateY(14px);filter:blur(5px)}
+.card.on .a{opacity:1;transform:none;filter:none;transition:opacity 1s ease var(--d,0s),transform 1.2s cubic-bezier(.2,.7,.2,1) var(--d,0s),filter 1s ease var(--d,0s)}
+.k{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin:0 0 12px}
+.big{font:italic 500 clamp(34px,9.6vmin,58px)/1.04 "EB Garamond",serif;margin:0 0 18px;letter-spacing:-.005em}
+.ev{font-size:13.5px;line-height:1.55;margin:0 0 18px;padding-left:12px;border-left:2px solid currentColor;opacity:.85}
+.p{font-size:clamp(15px,3.9vmin,17.5px);line-height:1.62;margin:0 0 12px}
+.p em{font:italic 1.12em/1 "EB Garamond",serif}
+.stack{display:grid}
+.stack>*{grid-area:1/1}
+.front,.under{transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.under{opacity:0;visibility:hidden;transform:translateY(18px)}
+.card.open .front{opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .5s ease,transform .7s ease,visibility 0s .5s}
+.card.open .under{opacity:1;visibility:visible;transform:none;transition:opacity 1s ease .35s,transform 1.2s cubic-bezier(.2,.7,.2,1) .35s,visibility 0s}
+.uk{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px;opacity:.75}
+.q{font:italic 400 clamp(19px,5vmin,23px)/1.35 "EB Garamond",serif;margin:18px 0 16px;padding-top:14px;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.q small{display:block;font:12px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:6px;font-style:normal}
+.more{font-size:13.5px;line-height:1.5;opacity:.9}
+.more a{text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
+.mark{display:block;width:min(62%,230px);height:auto;margin:0 0 18px;overflow:visible;transition:opacity .8s,transform 1s}
+.mark{max-height:170px;transition:opacity .7s,max-height .9s cubic-bezier(.2,.7,.2,1),margin .9s}.card.open .mark{opacity:0;max-height:0;margin:0}
+.mark .s{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.card.on .mark .s{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s cubic-bezier(.4,.1,.2,1) var(--md,.3s)}
+.mark .f{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2)}
+.card.on .mark .f{opacity:var(--o,1);transform:none;transition:opacity .9s ease var(--md,.5s),transform 1.1s cubic-bezier(.2,.7,.2,1) var(--md,.5s)}
+.mark .blur{filter:blur(7px)}
+.card.on .mark .drift{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(14px,-8px)}}
+.go{margin-top:22px;padding:14px 26px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:700;letter-spacing:.04em;font-size:15px}
+.hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;opacity:0;transition:opacity .8s;pointer-events:none;z-index:25}
+.hint.on{opacity:.55}
+body.playing .hint{bottom:calc(env(safe-area-inset-bottom) + 102px)}
+body.playing .card{padding-bottom:150px}
+#marks{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 10px;margin:6px 0 22px}
+#marks .mark{width:100%;height:auto;max-height:none;margin:0;overflow:visible}#marks .s{stroke-width:6}
+#nav button{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#nav button:focus-visible{width:auto;height:auto;clip:auto;z-index:40;top:40px;padding:8px 12px;background:var(--fg);color:var(--bg)}
+#next:focus-visible{right:12px}#prev:focus-visible{left:12px}
+#player{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:80px;border-radius:12px;overflow:hidden;z-index:30;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .6s,transform .7s}
+body.playing #player{opacity:1;transform:none;pointer-events:auto}
+#player iframe{display:block;border:0}
+@media (prefers-reduced-motion:reduce){.a,.card.on .a,.front,.under{transition:opacity .5s!important;transform:none!important;filter:none!important}.card.on .mark .s{transition:none}.card.on .mark .drift{animation:none}}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<main id="frame" aria-roledescription="story" aria-label="Ten things your music knows about you">
+ <div id="bars" aria-hidden="true"></div>
+ <nav id="nav" aria-label="Story navigation"><button id="prev">Previous</button><button id="next">Next</button></nav>
+
+ <section class="card" data-bg="#2a1d14" data-fg="#f1e8d6" data-song="4KROoGIaPaR1pBHPnR3bwC">
+  <div class="in">
+   <p class="k a" style="--d:.3s">a portrait from 2,160 songs</p>
+   <h1 class="big a" style="--d:.8s">Ten things your music knows about you.</h1>
+   <p class="p a" style="--d:1.7s">Not what you listen to. Who is listening.</p>
+   <p class="p a" style="--d:2.4s">Each one opens. Tap it once to see what's underneath, and again to go on.</p>
+   <button class="go a" style="--d:3s" id="begin">Begin</button>
+  </div>
+ </section>
+
+ <div id="traits"></div>
+
+ <section class="card" data-bg="#2a1d14" data-fg="#f1e8d6" data-song="0Oi6TiuKVXRBS0191bEqnu" id="final">
+  <div class="in">
+   <p class="k a">the whole picture</p>
+   <div id="marks" class="a" style="--d:.3s" aria-hidden="true"></div>
+   <h2 class="big a" style="--d:1s">So this is you.</h2>
+   <p class="p a" style="--d:1.8s">Someone who listens for a person, not a production. Who loves what has passed through many hands, and trusts the unfinished take. Who doesn't move on but returns, and hears both sides of every story.</p>
+   <p class="p a" style="--d:2.8s">Who gives themselves to a few and leaves the door open for strangers. Who likes sadness said kindly, lives partly in a dream, keeps their taste like a diary, and still checks every night whether it's morning yet.</p>
+   <p class="p a" style="--d:3.8s"><em>None of this was hidden from the songs. They only held it up to the light, so you could see it too.</em></p>
+   <p class="p a sm" style="--d:4.6s;opacity:.7;font-size:13px">Sincerely, your songs.</p>
+  </div>
+ </section>
+
+ <p class="hint" id="hint"></p>
+ <div id="player" aria-label="Spotify player"><div id="spx"></div></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=(d,md)=>`<path class="s" pathLength="1" d="${d}" style="--md:${md||.3}s"/>`;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const spiral=(()=>{let d='';for(let i=0;i<=300;i++){const a=i/300*Math.PI*2*3.2,r=6+i/300*58;d+=(i?'L':'M')+(120+r*Math.cos(a)).toFixed(1)+' '+(80+r*Math.sin(a)*.82).toFixed(1)}return d})();
+const dots=(()=>{let s='';const big=[[104,70],[124,62],[140,78],[118,86],[98,92],[132,98],[150,64],[112,50],[90,76],[146,92]];big.forEach(([x,y],i)=>s+=`<circle class="f" cx="${x}" cy="${y}" r="7" style="--md:${(.3+i*.08).toFixed(2)}s"/>`);for(let i=0;i<78;i++){const x=10+rnd()*220,y=8+rnd()*144;if(Math.hypot(x-120,y-78)<52)continue;s+=`<circle class="f" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" style="--md:${(1.2+rnd()*1.6).toFixed(2)}s;--o:.7"/>`}return s})();
+const MARK={
+ people:P('M10 104 C60 104 80 104 96 102 S110 52 122 52 S136 104 150 104 S205 104 230 104')+'<circle class="f" cx="122" cy="34" r="5" style="--md:2s"/>',
+ hands:P('M10 80 C40 30 60 130 90 80 S140 30 170 80 S210 120 230 70',.2)+[40,90,140,190].map((x,i)=>`<circle class="s" pathLength="1" cx="${x}" cy="${[78,80,78,82][i]}" r="13" style="--md:${(.8+i*.35).toFixed(2)}s"/>`).join(''),
+ unfinished:P('M168 50 A56 56 0 1 0 176 98',.2)+P('M176 98 l9 7',2.6),
+ returns:P(spiral,.1),
+ sides:P('M48 22 C112 42 112 118 48 138',.2)+P('M192 22 C128 42 128 118 192 138',.9),
+ devoted:dots,
+ kindly:P('M14 36 C80 44 104 126 150 126 S206 108 226 92',.2),
+ dream:'<g class="drift"><circle class="f blur" cx="96" cy="76" r="34" style="--o:.45;--md:.3s"/></g><g class="drift" style="animation-delay:-3s;animation-duration:11s"><circle class="f blur" cx="146" cy="88" r="24" style="--o:.35;--md:.9s"/></g><g class="drift" style="animation-delay:-6s"><circle class="f blur" cx="124" cy="50" r="14" style="--o:.5;--md:1.4s"/></g>',
+ private:P('M84 26 H156 V134 H84 Z',.2)+P('M120 26 V134',1.6)+'<rect class="f" x="84" y="26" width="36" height="108" style="--o:.16;--md:1.8s"/><circle class="f" cx="140" cy="84" r="4" style="--md:2.4s"/>',
+ hope:P('M84 140 V24 H156 V140',.2)+P('M156 140 L136 132 V30 L156 24',1.2)+'<path class="f" d="M156 140 L136 132 L60 156 L232 156 Z" style="--o:.2;--md:2.2s"/>'
+};
+const T=[
+ {m:'people',bg:'#efe4cf',fg:'#2a1d14',song:'1JbUMtVkQuaAPdHOvncVTm',
+  h:'You listen for a person, not a production.',
+  ev:'Singer-songwriter is your biggest genre. Eighty-three of every hundred songs have a voice in them. This one is Elliott Smith, barely above a whisper.',
+  f:['You can hear when a song was made to impress you, and you turn away from it. What you want is one person in a small room, close to the microphone, saying the thing they couldn\'t say at dinner.','Simple guitar. Breath. Nobody standing in between.'],
+  u:['You\'re not really looking for songs. You\'re looking for proof that someone else feels things at the volume you do.','A big production is a crowd, and in a crowd no one is talking to you. You\'d rather have one person, flawed, who is.'],
+  q:'Who in your life talks to you the way these songs do? And who do you talk to that way?',
+  r:['Sibylle Baier','Colour Green','recorded at home in the seventies for no one; her son found the tapes thirty years later.']},
+ {m:'hands',bg:'#c98f3e',fg:'#24160d',song:'2hulWLdzjBexk2bxQpcUp7',
+  h:'You love what has passed through many hands.',
+  ev:'196 of your songs are traditional, learned from someone who learned them from someone. Silver Dagger has no author at all.',
+  f:['A song like that was worn smooth the way a stair is worn, by everyone who climbed it. That\'s what you hear in old folk. Not age. Handling. Detail. The fingerprints left on it.','It feels more personal to you than anything new, because so many people have been inside it.'],
+  u:['You don\'t trust things that arrive brand new and certain of themselves. You trust what has been tested by other people\'s sorrow and kept anyway.','Part of you wants to be that kind of person too. Not impressive. Kept.'],
+  q:'What did someone hand down to you without ever saying so? What would you want to hand on?',
+  r:['Harry Dean Stanton','Canción Mixteca','an old Mexican song of homesickness, sung by Travis himself in Paris, Texas.']},
+ {m:'unfinished',bg:'#e6d2b5',fg:'#2a1d14',song:'14nOfC4rwiAH0SkAtIo200',
+  h:'You trust the unfinished take.',
+  ev:'358 rehearsals, outtakes, bootlegs and false starts. Six takes of Visions of Johanna alone. This is take one.',
+  f:['Other people want the version that worked. You want the one where he isn\'t sure of the words yet, where someone laughs off-mic and the song nearly falls apart, and doesn\'t.','The mistakes are where you can tell it was a person.'],
+  u:['You forgive in songs what you may not forgive in yourself. You keep the false starts of strangers like something precious. Maybe you\'re still learning to keep your own.','Being unfinished isn\'t a flaw in the recording. It is the recording.'],
+  q:'What would you make if it didn\'t have to be the master take?',
+  r:['Connie Converse','Talkin\' Like You (Two Tall Mountains)','kitchen recordings from the fifties. She never found her audience in her lifetime; the tapes found it for her.']},
+ {m:'returns',bg:'#7e2f22',fg:'#f1e8d6',song:'4wET79N7dbKQV2j085nvJ7',
+  h:'You don\'t move on. You return.',
+  ev:'Like a Rolling Stone, kept twenty-two times. 253 songs held in more than one version.',
+  f:['Most people hear a song, love it and leave. You go back to it like a house you grew up in, to see what has moved.','The same words, a different morning, a different man singing them. You\'re listening for change in the thing that stayed.'],
+  u:['You\'re loyal past the point where loyalty is convenient. When you love something you want all of it: its drafts, its bad days, its later years.','That\'s rare. It can also make leaving hard. You stay in rooms long after the music has stopped.'],
+  q:'What are you still returning to? To find it again, or to find out how you\'ve changed?',
+  r:['Townes Van Zandt','If I Needed You','a song so many people keep coming back to that it belongs to all of them now.']},
+ {m:'sides',bg:'#3d2b22',fg:'#f1e8d6',song:'3ORn0rgu27z7hlnNgvYWse',
+  h:'You hear both sides of a story.',
+  ev:'66 songs you keep in two voices. Dylan and Baez. Cohen and Jennifer Warnes. The Smiths and Jeff Buckley.',
+  f:['He sang don\'t think twice and walked out the door. Years later she sang it back to him. You kept both.','You do that with people too. When someone tells you how they were wronged, a quiet part of you is already wondering how the other one would tell it.'],
+  u:['It\'s a tenderness that costs you. Seeing both sides means you rarely get the comfort of being simply right, or simply hurt.','You understand the one who left and the one who stayed. Sometimes you\'d like someone to take only your side.'],
+  q:'Whose side of the story have you never heard told kindly? Could you be the one to tell it?',
+  r:['Richard & Linda Thompson','Walking on a Wire','a husband and wife singing their marriage while it came apart.']},
+ {m:'devoted',bg:'#d9a07a',fg:'#2b1710',song:'0myRViRgmQ3J8izICXEAVO',
+  h:'You give yourself to a few, and leave the door open for strangers.',
+  ev:'Ten artists hold 61% of your songs. Seventy-eight others are there for one song each, like this one.',
+  f:['Dylan, Baez, Cohen, Sufjan, Lenker. You go all the way into them, every album, every take.','Then a stranger walks in with a single song, and you let them stay. You don\'t collect people. But you don\'t close the door.'],
+  u:['That\'s probably how you love people too. A handful, completely. The rest in passing, but gently.','You might think you\'re hard to know. You\'re not. You\'re slow to give everything, and when you do, it\'s for good.'],
+  q:'Which stranger, lately, might become one of your ten?',
+  r:['Karen Dalton','Something on Your Mind','a voice most people heard once and never forgot.']},
+ {m:'kindly',bg:'#ebcdb8',fg:'#3a1c22',song:'3uCkIqD0VzQUijbs8WIizs',
+  h:'You like your sadness said kindly.',
+  ev:'Four in ten of your songs are sad and in a major key. Most are quiet enough to hear someone breathe.',
+  f:['You don\'t want grief thrown at you. You want it set down gently on the table between two people, the way Nico sings These Days, almost apologising for being sad.','Melancholy in a bright key. That\'s your weather.'],
+  u:['You think tenderness and sorrow belong together, because in you they do. You can carry something heavy without dropping it on anyone.','Underneath: you\'d like someone to do the same for you. Quietly, without making a scene of it.'],
+  q:'Who could you let see the sad part, if it were said kindly?',
+  r:['Jessica Pratt','Back, Baby','sorrow sung so softly it sounds like comfort.']},
+ {m:'dream',bg:'#2f3242',fg:'#ece2cc',song:'1GTC0DN9LGOdP0NdvoHyX7',
+  h:'Part of you lives between asleep and awake.',
+  ev:'263 songs of dream pop, shoegaze and slowcore. And a Tokyo band, Lamp, with a song whose title means half-dreaming.',
+  f:['You like edges blurred. Reverb like breath on a window, voices you can\'t quite make out, songs that feel like the memory of a room more than the room.','You don\'t need everything explained. You\'d rather it shimmered.'],
+  u:['The dream is where you go to feel things without having to name them. Abstraction isn\'t distance for you. It\'s privacy.','Some feelings are too true to say plainly, so you let them stay out of focus, where they\'re safe.'],
+  q:'What feeling do you keep out of focus on purpose?',
+  r:['Ichiko Aoba','her album 0','a nylon guitar, a voice, and something very close to sleep.']},
+ {m:'private',bg:'#b9a27e',fg:'#22180f',song:'6hud7ftvZZVD0FSa7GctTU',
+  h:'You don\'t hide what you love. You just don\'t wear it.',
+  ev:'Your library sits at 39 out of 100 on Spotify\'s popularity scale. One song in six is almost unknown, like this early Vashti Bunyan demo.',
+  f:['Some of what you love is famous, and you\'re not a snob about it.','But the songs that matter most are the ones you\'d only play for someone once you trusted them. Taste, for you, isn\'t a badge. It\'s closer to a diary.'],
+  u:['When you share a song you\'re showing someone a room inside you. That\'s why it matters so much when they listen properly, and why it stings when they don\'t.','This page is one of those rooms.'],
+  q:'Who would you play your quietest song for?',
+  r:['Judee Sill','The Kiss','one of the most beautiful songs almost nobody knows.']},
+ {m:'hope',bg:'#f1d49c',fg:'#2a1d14',song:'28UWzdVYFe36w0GwDJlIwJ',
+  h:'You keep a door open for hope.',
+  ev:'Melancholy songs, in playlists you named "Maybe it\'s not that bad" and "keeping head up". This year, season by season, the songs you liked grew a little lighter.',
+  f:['Your music is mostly sad. But look at what you called it.','You\'ve never given in to the sadness all the way. Something in you keeps checking whether it\'s morning yet.'],
+  u:['Your melancholy isn\'t despair. It\'s a way of taking things seriously.','Under all of it is someone who believes, stubbornly, that tenderness wins in the end. The numbers are small, but they\'re moving your way.'],
+  q:'What feels lighter now than it did a year ago?',
+  r:['Bill Fay','Be Not So Fearful','a hymn for anyone who has been afraid for a long time.']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+$('#traits').outerHTML=T.map((t,i)=>`<section class="card trait" data-bg="${t.bg}" data-fg="${t.fg}" data-song="${t.song}">
+ <div class="in">
+  <svg class="mark" viewBox="0 0 240 160" aria-hidden="true">${MARK[t.m]}</svg>
+  <p class="k a" style="--d:.2s">${roman[i]}</p>
+  <h2 class="big a" style="--d:.5s">${esc(t.h)}</h2>
+  <div class="stack">
+   <div class="front">
+    <p class="ev a" style="--d:1.2s">${esc(t.ev)}</p>
+    ${t.f.map((p,k)=>`<p class="p a" style="--d:${(1.9+k*.9).toFixed(1)}s">${esc(p)}</p>`).join('')}
+   </div>
+   <div class="under" aria-hidden="true">
+    <p class="uk">underneath</p>
+    ${t.u.map(p=>`<p class="p">${esc(p)}</p>`).join('')}
+    <p class="q"><small>a question to keep</small>${esc(t.q)}</p>
+    <p class="more">Go further: <a href="https://open.spotify.com/search/${encodeURIComponent(t.r[0]+' '+t.r[1].replace(/^her album /,''))}" target="_blank" rel="noopener">${esc(t.r[0])}, <em>${esc(t.r[1])}</em></a>, ${esc(t.r[2])}</p>
+   </div>
+  </div>
+ </div>
+</section>`).join('');
+$('#marks').innerHTML=T.map(t=>`<svg class="mark" viewBox="0 0 240 160">${MARK[t.m]}</svg>`).join('');
+$$('#marks .s,#marks .f').forEach((e,i)=>e.style.setProperty('--md',(0.4+(i%40)*.05).toFixed(2)+'s'));
+
+const cards=$$('.card');let cur=-1,started=false;
+$('#bars').innerHTML=cards.map(()=>'<i><b></b></i>').join('');const bars=$$('#bars i');
+
+/* music */
+let ctrl=null,apiLoading=false,pending=null,curSong=null;
+function playSong(id){if(!id||id===curSong)return;curSong=id;const uri='spotify:track:'+id;document.body.classList.add('playing');
+ if(ctrl){ctrl.loadUri(uri);ctrl.play();return}
+ pending=uri;if(apiLoading)return;apiLoading=true;
+ window.onSpotifyIframeApiReady=api=>{api.createController($('#spx'),{uri:pending,width:'100%',height:80},c=>{ctrl=c;c.addListener('ready',()=>{try{c.play()}catch(e){}})})};
+ const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;document.body.appendChild(s)}
+
+function hint(){const c=cards[cur],h=$('#hint');let t='';if(cur===0)t='';else if(c.classList.contains('trait'))t=c.classList.contains('open')?'tap to go on':'tap to unwrap';else t='';h.textContent=t;h.classList.toggle('on',!!t)}
+function paint(c){const bg=c.classList.contains('open')?shade(c.dataset.bg):c.dataset.bg,fg=c.dataset.fg;$('#frame').style.background=bg;$('#frame').style.color=fg;$('#backdrop').style.background=bg;document.querySelector('meta[name=theme-color]').content=bg;document.documentElement.style.setProperty('--bg',bg);document.documentElement.style.setProperty('--fg',fg)}
+function shade(hex){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const L=(r*299+g*587+b*114)/1000;const k=L>128?.9:1.18;r=Math.min(255,Math.round(r*k));g=Math.min(255,Math.round(g*k));b=Math.min(255,Math.round(b*k));return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function go(i){if(i<0||i>=cards.length)return;const c=cards[i];
+ cards.forEach((x,k)=>{x.classList.toggle('on',k===i);if(k!==i)x.classList.remove('open')});
+ bars.forEach((b,k)=>{b.classList.toggle('done',k<i);b.classList.toggle('cur',k===i);b.classList.remove('open')});
+ cur=i;c.scrollTop=0;paint(c);if(started&&c.dataset.song)playSong(c.dataset.song);hint();
+ c.querySelector('.under')?.setAttribute('aria-hidden','true')}
+function fwd(){if(cur===0)return begin();const c=cards[cur];if(c.classList.contains('trait')&&!c.classList.contains('open')){c.classList.add('open');bars[cur].classList.add('open');c.querySelector('.under').setAttribute('aria-hidden','false');c.querySelector('.front').setAttribute('aria-hidden','true');paint(c);hint();c.scrollTo({top:0,behavior:'smooth'});return}go(cur+1)}
+function back(){const c=cards[cur];if(c.classList.contains('open')){c.classList.remove('open');bars[cur].classList.remove('open');c.querySelector('.under').setAttribute('aria-hidden','true');c.querySelector('.front').removeAttribute('aria-hidden');paint(c);hint();return}go(cur-1)}
+function begin(){started=true;playSong(cards[0].dataset.song);go(1)}
+$('#begin').addEventListener('click',e=>{e.stopPropagation();begin()});
+$('#prev').addEventListener('click',back);$('#next').addEventListener('click',fwd);
+$('#frame').addEventListener('click',e=>{if(e.target.closest('button,a,#player,#nav'))return;if(window.getSelection&&String(getSelection()).length)return;const r=$('#frame').getBoundingClientRect();(e.clientX-r.left<r.width*.28)?back():fwd()});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();fwd()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
+let tx=null,ty=null;$('#frame').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#frame').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?(cur===0?begin():go(cur+1)):go(cur-1)}},{passive:true});
+go(0);
+}
+</script>
+</body>
+</html>
