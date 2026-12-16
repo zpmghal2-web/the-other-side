@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your music, unwrapped</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Five minutes. Your songs, and what they say about you.">
+<meta property="og:title" content="Your music, unwrapped">
+<meta property="og:description" content="Five minutes. Your songs, and what they say about you.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a1d14;--fg:#f1e8d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140d09}
+body{font:16px/1.5 "Courier Prime","Courier New",monospace;-webkit-font-smoothing:antialiased;color:var(--fg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#backdrop{position:fixed;inset:0;background:var(--bg);transition:background 1s ease}
+#frame{position:fixed;left:50%;top:50%;height:min(100dvh - 32px,900px);aspect-ratio:9/16;max-width:calc(100vw - 32px);transform:translate(-50%,-50%);border-radius:20px;overflow:hidden;background:var(--bg);color:var(--fg);transition:background 1s ease,color 1s ease;box-shadow:0 40px 80px -30px #000}
+@media (max-width:600px),(max-height:560px){#frame{left:0;top:0;transform:none;width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}}
+@media (hover:none){#frame{cursor:pointer}}
+#bars{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:4px;z-index:20;pointer-events:none}
+#bars i{flex:1;height:3px;border-radius:2px;background:currentColor;opacity:.2;transition:opacity .4s}
+#bars i.done,#bars i.cur{opacity:.8}
+.card{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:calc(env(safe-area-inset-top) + 44px) 28px calc(env(safe-area-inset-bottom) + 108px);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.card::-webkit-scrollbar{display:none}
+.card.on{opacity:1;visibility:visible;transition:opacity .7s .1s}
+.in{margin:auto 0;width:100%}
+.a{opacity:0;transform:translateY(16px)}
+.card.on .a{opacity:1;transform:none;transition:opacity .9s ease var(--d,0s),transform 1s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.pop{opacity:0;transform:scale(.6)}
+.card.on .pop{opacity:1;transform:none;transition:opacity .5s ease var(--d),transform .7s cubic-bezier(.3,1.6,.4,1) var(--d)}
+.k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin:0 0 14px}
+.huge{font:italic 500 clamp(46px,14vmin,84px)/.98 "EB Garamond",serif;margin:0 0 18px;letter-spacing:-.01em}
+.big{font:italic 500 clamp(36px,10.5vmin,60px)/1.02 "EB Garamond",serif;margin:0 0 18px}
+.p{font:400 clamp(19px,5vmin,22px)/1.45 "EB Garamond",serif;margin:0 0 12px}
+.sm{font-size:13px;opacity:.75;line-height:1.6}
+.go{margin-top:24px;padding:15px 30px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:700;letter-spacing:.04em;font-size:15px}
+.top{list-style:none;margin:0 0 20px;padding:0}
+.top li{display:flex;align-items:baseline;gap:14px;padding:6px 0;font:italic 500 clamp(26px,7.4vmin,38px)/1.1 "EB Garamond",serif}
+.top li b{font:700 14px "Courier Prime",monospace;opacity:.6;min-width:14px}
+.top li small{display:block;font:12px "Courier Prime",monospace;font-style:normal;opacity:.7;margin-top:2px}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 24px}
+.names span{padding:8px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:italic 500 clamp(20px,5.6vmin,26px)/1.1 "EB Garamond",serif}
+.lines p{font:italic 500 clamp(30px,8.6vmin,46px)/1.06 "EB Garamond",serif;margin:0 0 12px}
+.pick{display:flex;flex-direction:column;gap:10px;margin:6px 0 18px}
+.pick button{padding:16px 18px;border-radius:16px;border:1.5px solid currentColor;font:italic 500 23px/1.15 "EB Garamond",serif;transition:background .3s,color .3s}
+.pick button small{display:block;font:12px "Courier Prime",monospace;font-style:normal;opacity:.7;margin-top:3px}
+.pick button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#pickr{min-height:3em}
+.wr{background:var(--fg);color:var(--bg);border-radius:20px;padding:24px 22px 20px;box-shadow:0 30px 50px -24px #000}
+.wr h3{font:italic 500 32px/1 "EB Garamond",serif;margin:0 0 18px}
+.wr dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.wr dl div.full{grid-column:1/-1}
+.wr dt{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+.wr dd{margin:0;font:italic 500 20px/1.2 "EB Garamond",serif}
+.wr .foot{margin-top:18px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);font:italic 17px "EB Garamond",serif;opacity:.8}
+.share{display:inline-block;margin-top:16px;padding:11px 20px;border-radius:999px;border:1px solid currentColor;font-size:14px}
+#nav button{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#player{position:absolute;left:12px;right:72px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:80px;border-radius:12px;overflow:hidden;z-index:30;opacity:0;pointer-events:none;transition:opacity .6s}
+body.playing #player{opacity:1;pointer-events:auto}
+#player iframe{display:block;border:0}
+#spfall{position:absolute;left:12px;right:72px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:80px;border-radius:12px;z-index:31;display:none;align-items:center;justify-content:center;background:#1b1b1b;color:#f1e8d6;font-size:14px;text-decoration:none}
+body.spfail #spfall{display:flex}
+#fwd{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:80px;border-radius:12px;z-index:32;display:none;align-items:center;justify-content:center;font:400 40px/1 "EB Garamond",serif;background:color-mix(in srgb,currentColor 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}
+body.hasfwd #fwd{display:flex}
+@media (prefers-reduced-motion:reduce){.a,.pop,.card.on .a,.card.on .pop{transition:opacity .4s!important;transform:none!important}}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<main id="frame" aria-label="Your music, unwrapped">
+ <div id="bars" aria-hidden="true"></div>
+ <nav id="nav"><button id="prev">Previous page</button><button id="next">Next page</button></nav>
+
+ <section class="card" data-bg="#2a1d14" data-fg="#f1e8d6" data-song="3UN7R1teOKhmB8SnxtwiPK">
+  <div class="in">
+   <p class="k a" style="--d:.2s">your music, unwrapped</p>
+   <h1 class="huge a" style="--d:.5s">Your songs have been talking about you.</h1>
+   <p class="sm a" style="--d:1.1s">About five minutes. Headphones help. Tap › to move on.</p>
+   <button class="go a" style="--d:1.5s" id="begin">Start</button>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#c98f3e" data-fg="#24160d" data-song="1Pe4hdraYdTG44U0ZPrI7n">
+  <div class="in">
+   <p class="k a">the voices you chose most</p>
+   <ol class="top">
+    <li class="a" style="--d:.3s"><b>1</b><span>Adrianne Lenker<small>alone, with Big Thief, with Buck Meek</small></span></li>
+    <li class="a" style="--d:.55s"><b>2</b><span>Leonard Cohen</span></li>
+    <li class="a" style="--d:.8s"><b>3</b><span>Mitski</span></li>
+    <li class="a" style="--d:1.05s"><b>4</b><span>Cigarettes After Sex</span></li>
+    <li class="a" style="--d:1.3s"><b>5</b><span>Mac DeMarco</span></li>
+   </ol>
+   <p class="p a" style="--d:1.8s">A girl who grew up in vans and borrowed rooms, and an old poet in a Montreal coat. Between them they hold a big part of your heart.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#efe4cf" data-fg="#2a1d14" data-song="4jiM2fAXVOxl4DAx3wraFx">
+  <div class="in">
+   <p class="k a">the song you kept coming back to</p>
+   <h2 class="huge a" style="--d:.4s">Suzanne</h2>
+   <p class="sm a" style="--d:.7s;margin:-8px 0 18px">Leonard Cohen</p>
+   <p class="p a" style="--d:1.2s">You put it in playlist after playlist. Tea and oranges by a river, a love that's simple and a little holy. That's the kind you believe in.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#7e2f22" data-fg="#f1e8d6" data-song="2mWfVxEo4xZYDaz0v7hYrN">
+  <div class="in">
+   <p class="k a">your love songs</p>
+   <h2 class="big a" style="--d:.3s">They all have names.</h2>
+   <div class="names">
+    <span class="pop" style="--d:.8s">Suzanne</span><span class="pop" style="--d:1s">Marianne</span><span class="pop" style="--d:1.2s">Juna</span><span class="pop" style="--d:1.4s">Sofia</span><span class="pop" style="--d:1.6s">Paul</span><span class="pop" style="--d:1.8s">Kerina</span><span class="pop" style="--d:2s">Jonathan</span><span class="pop" style="--d:2.2s">K.</span>
+   </div>
+   <p class="p a" style="--d:2.6s">Love gets real for you once it has a face. When a singer says a name, you're already listening.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#3d2b22" data-fg="#f1e8d6" data-song="0a9LL4ETCcFGsrrfI1oOm5">
+  <div class="in">
+   <p class="k a">when someone leaves in your songs</p>
+   <h2 class="huge a" style="--d:.4s">Gently.</h2>
+   <p class="p a" style="--d:1.1s">Cohen waves Marianne off and still sounds fond of her. Nobody walking out of your songs is the villain, and you treat people the same way, tender even as they leave.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#2f3242" data-fg="#ece2cc" data-song="1UpXhetX1s5OXTY5fRjWvu">
+  <div class="in">
+   <p class="k a">how you hold sadness</p>
+   <h2 class="big a" style="--d:.4s">Like a gift.</h2>
+   <p class="p a" style="--d:1.1s">Adrianne Lenker has a song called <i>Sadness as a Gift</i>, and you kept it everywhere. You feel things all the way through, and that's how you honour them. One of your playlists is even called <i>Maybe it's not that bad</i>.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#d9a07a" data-fg="#2b1710" data-song="62KT4OnwRi3ZD5ptSYayQ1">
+  <div class="in">
+   <p class="k a">the sentences you trust</p>
+   <div class="lines">
+    <p class="a" style="--d:.4s">She's really all I need.</p>
+    <p class="a" style="--d:.9s">I'll change for you.</p>
+    <p class="a" style="--d:1.4s">I believe in you.</p>
+   </div>
+   <p class="p a" style="--d:2s">No strings and no grand piano, just someone saying the plain thing and meaning it. You love simple people for the same reason.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#1c2130" data-fg="#e9e0cc" data-song="1oAwsWBovWRIp7qLMGPIet">
+  <div class="in">
+   <p class="k a">your listening character</p>
+   <h2 class="huge a" style="--d:.4s">The Night Letter&#8209;Writer</h2>
+   <p class="p a" style="--d:1.1s">You listen alone, headphones in, to songs sung close to the ear and addressed to one person. Folk gave you the shape of it. Bedroom pop gave you the voice.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#e6d2b5" data-fg="#2a1d14" data-song="">
+  <div class="in">
+   <p class="k a">quick one</p>
+   <h2 class="big a" style="--d:.3s">Pick your 3am song.</h2>
+   <div class="pick a" style="--d:.8s" id="pick">
+    <button data-id="1oAwsWBovWRIp7qLMGPIet" data-r="Slow and warm and a little like a film. You want the night to feel cinematic." aria-pressed="false">Apocalypse<small>Cigarettes After Sex</small></button>
+    <button data-id="2mWfVxEo4xZYDaz0v7hYrN" data-r="Soft and in love. Even at 3am you're thinking about one person." aria-pressed="false">Juna<small>Clairo</small></button>
+    <button data-id="07LZPF6LzXu19GhVyqWF81" data-r="A guitar and the truth. When it gets late, you go back to the bare thing." aria-pressed="false">No Machine<small>Adrianne Lenker</small></button>
+   </div>
+   <p class="p" id="pickr" aria-live="polite"></p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#efe4cf" data-fg="#2a1d14" data-song="7dbI4g3m8A0isJVvYk2xdD">
+  <div class="in">
+   <p class="k a">what you want most</p>
+   <h2 class="huge a" style="--d:.4s">To be known.</h2>
+   <p class="p a" style="--d:1.1s">Vashti Bunyan sang that she'd like to walk around in someone's mind. So would you. The dream is someone who can wander through your thoughts and feel at home there.</p>
+  </div>
+ </section>
+
+ <section class="card" data-bg="#2a1d14" data-fg="#f1e8d6" data-song="3UN7R1teOKhmB8SnxtwiPK">
+  <div class="in">
+   <div class="wr a" style="--d:.3s">
+    <h3>Your music, unwrapped</h3>
+    <dl>
+     <div><dt>top voice</dt><dd>Adrianne Lenker</dd></div>
+     <div><dt>top song</dt><dd>Suzanne</dd></div>
+     <div class="full"><dt>listening character</dt><dd>The Night Letter&#8209;Writer</dd></div>
+     <div><dt>3am song</dt><dd id="s3am">Apocalypse</dd></div>
+     <div><dt>sadness</dt><dd>a gift</dd></div>
+     <div class="full"><dt>you believe in</dt><dd>love with a name, gentle goodbyes and plain words</dd></div>
+    </dl>
+    <p class="foot">and under all of it: I believe in you</p>
+   </div>
+   <div class="a" style="--d:1s;text-align:center"><p class="sm" style="margin:16px 0 0">Screenshot it to keep it.</p><button class="share" id="share">Share</button></div>
+  </div>
+ </section>
+
+ <div id="player" aria-label="Spotify player"><div id="spx"></div></div>
+ <a id="spfall" target="_blank" rel="noopener">Play this song on Spotify ↗</a>
+ <button id="fwd" aria-label="Next page">&rsaquo;</button>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let ctrl=null,apiLoading=false,pending=null,curSong=null,ready=false,started=false;
+function playSong(id){if(!id||id===curSong)return;curSong=id;started=true;const uri='spotify:track:'+id;document.body.classList.add('playing');$('#spfall').href='https://open.spotify.com/track/'+id;
+ if(ctrl){ctrl.loadUri(uri);ctrl.play();return}
+ pending=uri;if(apiLoading)return;apiLoading=true;setTimeout(()=>{if(!ready)document.body.classList.add('spfail')},9000);
+ window.onSpotifyIframeApiReady=api=>{api.createController($('#spx'),{uri:pending,width:'100%',height:80},c=>{ctrl=c;c.addListener('ready',()=>{ready=true;document.body.classList.remove('spfail');try{c.play()}catch(e){}})})};
+ const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;sc.onerror=()=>document.body.classList.add('spfail');document.body.appendChild(sc)}
+const cards=$$('.card');let cur=-1;
+$('#bars').innerHTML=cards.map(()=>'<i></i>').join('');const bars=$$('#bars i');
+function paint(bg,fg){$('#frame').style.background=bg;$('#frame').style.color=fg;$('#backdrop').style.background=bg;$('meta[name=theme-color]').content=bg;document.documentElement.style.setProperty('--bg',bg);document.documentElement.style.setProperty('--fg',fg)}
+function go(i){if(i<0||i>=cards.length)return;const c=cards[i];cards.forEach((x,k)=>x.classList.toggle('on',k===i));bars.forEach((b,k)=>{b.classList.toggle('done',k<i);b.classList.toggle('cur',k===i)});cur=i;c.scrollTop=0;paint(c.dataset.bg,c.dataset.fg);
+ if(started&&c.dataset.song)playSong(c.dataset.song);document.body.classList.toggle('hasfwd',i>0&&i<cards.length-1)}
+const fwd=()=>cur===0?begin():go(cur+1),back=()=>go(cur-1);
+function begin(){playSong(cards[1].dataset.song);go(1)}
+$('#begin').addEventListener('click',e=>{e.stopPropagation();begin()});
+$('#fwd').addEventListener('click',e=>{e.stopPropagation();fwd()});
+$('#prev').addEventListener('click',back);$('#next').addEventListener('click',fwd);
+$$('#pick button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();$$('#pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pickr').textContent=b.dataset.r;$('#s3am').textContent=b.firstChild.textContent;playSong(b.dataset.id)}));
+$('#share').addEventListener('click',async e=>{e.stopPropagation();const u=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'Your music, unwrapped',url:u});else{await navigator.clipboard.writeText(u);$('#share').textContent='Link copied'}}catch(x){}});
+$('#frame').addEventListener('click',e=>{if(e.target.closest('button,a,#player,#nav'))return;const r=$('#frame').getBoundingClientRect(),x=e.clientX-r.left;if(x<r.width*.28)back();else fwd()});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();fwd()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
+let tx=null,ty=null;$('#frame').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#frame').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?fwd():back()}},{passive:true});
+go(0);
+}
+</script>
+</body>
+</html>
