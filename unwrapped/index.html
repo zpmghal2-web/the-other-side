@@ -55,6 +55,11 @@ body.playing .hint{bottom:calc(env(safe-area-inset-bottom) + 102px)}
 #player{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:80px;border-radius:12px;overflow:hidden;z-index:30;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .6s,transform .7s}
 body.playing #player{opacity:1;transform:none;pointer-events:auto}
 #player iframe{display:block;border:0}
+body.hasfwd #player{right:72px}
+#fwd{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);width:52px;height:80px;border-radius:12px;z-index:31;display:none;align-items:center;justify-content:center;text-align:center;font:400 40px/1 "EB Garamond",serif;background:color-mix(in srgb,currentColor 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 30%,transparent)}
+body.hasfwd #fwd{display:flex}
+#fwd:active{background:color-mix(in srgb,currentColor 30%,transparent)}
+@media (hover:none){#frame{cursor:pointer}}
 /* cover */
 .glow{position:absolute;left:50%;top:22%;width:150vmin;height:150vmin;transform:translate(-50%,-50%) scale(.2);border-radius:50%;background:radial-gradient(circle,rgba(255,190,110,.5),rgba(255,170,90,.1) 35%,transparent 62%);opacity:0;transition:transform 4s cubic-bezier(.2,.7,.2,1),opacity 3s;pointer-events:none}
 .card.on .glow{transform:translate(-50%,-50%) scale(1);opacity:1}
@@ -193,7 +198,7 @@ body.playing .card.sky{padding-bottom:calc(env(safe-area-inset-bottom) + 102px)}
    <p class="p a sm" style="--d:.9s;max-width:30ch">They gather the way people do, by who they can bear to be near.</p>
   </div>
   <div id="skybox"><canvas id="sky" aria-label="A sky of every song you kept, in nine constellations. Touch one."></canvas></div>
-  <div id="skyp"><div id="skyt" aria-live="polite"><b>Nine constellations.</b>Touch one, and it will tell you who you are there.</div><button id="skynext">go on &rsaquo;</button></div>
+  <div id="skyp"><div id="skyt" aria-live="polite"><b>Nine constellations.</b>Touch one, and it will tell you who you are there.</div></div>
  </section>
 
  <!-- 3 mirrors -->
@@ -336,6 +341,7 @@ body.playing .card.sky{padding-bottom:calc(env(safe-area-inset-bottom) + 102px)}
 
  <p class="hint" id="hint"></p>
  <div id="player" aria-label="Spotify player"><div id="spx"></div></div>
+ <button id="fwd" aria-label="Next page">&rsaquo;</button>
 </main>
 <script>
 {
@@ -363,7 +369,7 @@ function go(i){if(i<0||i>=cards.length)return;const c=cards[i];
  cur=i;c.scrollTop=0;paint(c.dataset.bg,c.dataset.fg);
  if(started&&c.dataset.song)playSong(c.dataset.song);
  const f=ENTER[c.dataset.scene];if(f)f(c);
- const h=$('#hint');h.textContent=i===0?'':(i===cards.length-1?'':'tap the edge to go on');h.classList.toggle('on',i>0&&i<cards.length-1&&c.dataset.scene!=='sky');
+ document.body.classList.toggle('hasfwd',i>0&&i<cards.length-1);const h=$('#hint');h.textContent=i===0?'':(i===cards.length-1?'':'tap › or swipe to go on');h.classList.toggle('on',i>0&&i<4);
  clearTimeout(go.t);go.t=setTimeout(()=>h.classList.remove('on'),5000)}
 const fwd=()=>cur===0?begin():go(cur+1),back=()=>go(cur-1);
 function begin(){playSong(cards[0].dataset.song);go(1)}
@@ -413,7 +419,7 @@ function skyDraw(t){if(!skyRun)return;ctx.clearRect(0,0,W,H);
  CL.forEach((c,i)=>{ctx.fillStyle=`rgba(236,226,204,${i===sel?.95:(sel>=0?.25:.5)})`;const lb=c.n.replace('The ','').toUpperCase(),hw=ctx.measureText(lb).width/2+4;ctx.fillText(lb,Math.max(hw,Math.min(W-hw,c.px)),Math.max(LB+2,c.ly))});
  requestAnimationFrame(skyDraw)}
 $('#sky').addEventListener('click',e=>{if(!stars)return;const r=cvs.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;CL.forEach((c,i)=>{const d=Math.hypot(c.px-x,c.py-y);if(d<bd){bd=d;best=i}});if(bd>Math.min(W*1.05,H*1.25)*.2)return;stop(e);skySel=best;S.sky=CL[best].n;$('#skyt').innerHTML=`<b>${esc(CL[best].n)}</b>${esc(CL[best].t)}`;$('#skyt').scrollTop=0;playSong(CL[best].s)});
-$('#skynext').addEventListener('click',e=>{stop(e);fwd()});
+$('#fwd').addEventListener('click',e=>{stop(e);fwd()});
 let rbq=0;const rebuild=()=>{cancelAnimationFrame(rbq);rbq=requestAnimationFrame(()=>{if(stars)skyBuild()})};
 if(window.ResizeObserver)new ResizeObserver(rebuild).observe($('#skybox'));
 document.fonts&&document.fonts.ready.then(rebuild);
