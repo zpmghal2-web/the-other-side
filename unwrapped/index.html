@@ -67,11 +67,16 @@ body.playing #player{opacity:1;transform:none;pointer-events:auto}
 .opt.wrong{opacity:.35;text-decoration:line-through}
 .opts.done .opt:not(.right):not(.wrong){opacity:.35}
 /* sky */
-#sky{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:manipulation}
-.sky .top{pointer-events:none}
-#skyp{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:3;padding:16px 18px 12px;border-radius:14px;background:rgba(14,16,28,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:14.5px;line-height:1.6;max-height:31%;overflow-y:auto;font-size:13.5px}
-body.playing #skyp{bottom:calc(env(safe-area-inset-bottom) + 104px)}
-#skyp b{font:italic 500 22px/1.2 "EB Garamond",serif;display:block;margin-bottom:4px}
+.card.sky{overflow:hidden;padding:calc(env(safe-area-inset-top) + 40px) 0 calc(env(safe-area-inset-bottom) + 20px)}
+body.playing .card.sky{padding-bottom:calc(env(safe-area-inset-bottom) + 102px)}
+.sky .top{padding:0 26px;flex:none}
+@media (max-height:760px){.sky .top .p{display:none}}
+#skybox{position:relative;flex:1 1 auto;min-height:140px;margin:4px 0 8px}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#skyp{position:relative;flex:none;margin:0 16px;height:clamp(140px,28%,200px);display:flex;flex-direction:column;padding:14px 16px 6px;border-radius:14px;background:rgba(34,38,58,.72);font-size:13.5px;line-height:1.6}
+#skyt{flex:1;overflow-y:auto;scrollbar-width:thin;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent);padding-bottom:10px}
+#skyt b{font:italic 500 21px/1.2 "EB Garamond",serif;display:block;margin-bottom:4px}
+#skynext{align-self:flex-end;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:8px 2px 6px 16px;min-height:36px}
 /* mirrors */
 .mir{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .mir:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
@@ -182,13 +187,13 @@ body.playing #skyp{bottom:calc(env(safe-area-inset-bottom) + 104px)}
 
  <!-- 2 sky -->
  <section class="card sky" data-bg="#121625" data-fg="#ece2cc" data-song="7H0ya83CMmgFcOhw0UB6ow" data-scene="sky">
-  <canvas id="sky" aria-label="A sky of every song you kept, in nine constellations. Touch one."></canvas>
   <div class="top">
    <p class="k a">side a · track two</p>
    <h2 class="mid a" style="--d:.3s">Every song you kept is a star.</h2>
    <p class="p a sm" style="--d:.9s;max-width:30ch">They gather the way people do, by who they can bear to be near.</p>
   </div>
-  <div id="skyp" aria-live="polite"><b>Nine constellations.</b>Touch one, and it will tell you who you are there.</div>
+  <div id="skybox"><canvas id="sky" aria-label="A sky of every song you kept, in nine constellations. Touch one."></canvas></div>
+  <div id="skyp"><div id="skyt" aria-live="polite"><b>Nine constellations.</b>Touch one, and it will tell you who you are there.</div><button id="skynext">go on &rsaquo;</button></div>
  </section>
 
  <!-- 3 mirrors -->
@@ -364,9 +369,9 @@ const fwd=()=>cur===0?begin():go(cur+1),back=()=>go(cur-1);
 function begin(){playSong(cards[0].dataset.song);go(1)}
 $('#begin').addEventListener('click',e=>{e.stopPropagation();begin()});
 $('#prev').addEventListener('click',back);$('#next').addEventListener('click',fwd);
-$('#frame').addEventListener('click',e=>{if(e.target.closest('button,a,input,canvas,#player,#nav,#skyp'))return;if(String(getSelection?.()||'').length)return;const r=$('#frame').getBoundingClientRect(),x=e.clientX-r.left;if(x<r.width*.28)back();else fwd()});
+$('#frame').addEventListener('click',e=>{if(e.target.closest('button,a,input,#player,#nav,#skyt'))return;if(String(getSelection?.()||'').length)return;const r=$('#frame').getBoundingClientRect(),x=e.clientX-r.left;if(x<r.width*.28)back();else fwd()});
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();fwd()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
-let tx=null,ty=null;$('#frame').addEventListener('touchstart',e=>{if(e.target.closest('input,canvas'))return tx=null;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+let tx=null,ty=null;$('#frame').addEventListener('touchstart',e=>{if(e.target.closest('input'))return tx=null;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $('#frame').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){dx<0?fwd():back()}},{passive:true});
 const stop=e=>e.stopPropagation();
 
@@ -388,22 +393,31 @@ const CL=[
  {n:'The Street',x:0.52,y:0.54,s:'11VwZwNF29HrqwalYUMitb',t:'The newest stars, and the only loud ones. Patti Smith, the Velvet Underground, a band singing to Anne Frank as if she might still answer. They arrived in December, before it was light. On the Street you are someone who has decided to go outside.'}
 ];
 let skyRun=false,skySel=-1,stars=null,cvs=null,ctx=null,W=0,H=0,DPR=1;
-function skyBuild(){cvs=$('#sky');ctx=cvs.getContext('2d');const r=cvs.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cvs.width=W*DPR;cvs.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
- let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const m=Math.min(W,H);stars=[];const top=$('.sky .top').getBoundingClientRect().bottom-r.top+Math.min(W,H)*.12,bot=H-104-H*.2;const YY=y=>top+(y-.27)/.27*(bot-top);
- SKY.forEach((arr,ci)=>{const n=arr.length/2;const c=CL[ci];const sp=c?m*(.042+.05*Math.sqrt(n/756)):0;
+let LB=0;
+function skyBuild(){cvs=$('#sky');ctx=cvs.getContext('2d');const r=cvs.getBoundingClientRect();if(r.width<10||r.height<10)return;DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cvs.width=Math.round(W*DPR);cvs.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+ let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;stars=[];
+ const base=Math.min(W*1.05,H*1.25);LB=Math.max(9,Math.min(11,base*.03));
+ const pad=base*.13+LB+4,top=pad,bot=H-base*.075-6;const YY=y=>top+(y-.27)/.27*Math.max(10,bot-top);const XX=x=>W*(.5+(x-.5)*.94);
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ SKY.forEach((arr,ci)=>{const n=arr.length/2;const c=CL[ci];const sp=c?base*(.036+.044*Math.sqrt(n/756)):0;if(c)c.sp=sp;
   for(let k=0;k<n;k++){const v=arr[2*k]/99,e=arr[2*k+1]/99;let x,y;
-   if(c){const g1=(rn()+rn()+rn()-1.5)*.55,g2=(rn()+rn()+rn()-1.5)*.55;x=c.x*W+((v-.45)*1.6+g1)*sp;y=YY(c.y)+((.4-e)*1.6+g2)*sp}else{x=rn()*W;y=top-20+rn()*(bot-top+40)}
+   if(c){const g1=(rn()+rn()+rn()-1.5)*.55,g2=(rn()+rn()+rn()-1.5)*.55;x=XX(c.x)+((v-.45)*1.6+g1)*sp;y=YY(c.y)+((.4-e)*1.6+g2)*sp}else{x=rn()*W;y=rn()*H}
+   x=cl(x,4,W-4);y=cl(y,4,H-4);
    const warm=v;stars.push({x,y,c:ci,r:.5+e*1.6+(rn()<.04?1.2:0),p:rn()*6.28,sp:.6+rn()*1.6,col:`${Math.round(200+55*warm)},${Math.round(205+10*warm)},${Math.round(235-85*warm)}`,b:.35+e*.65})}});
- CL.forEach((c,ci)=>{const S2=stars.filter(s=>s.c===ci).sort((a,b)=>b.r-a.r).slice(0,7);const cx=S2.reduce((a,s)=>a+s.x,0)/S2.length,cy=S2.reduce((a,s)=>a+s.y,0)/S2.length;S2.sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));c.line=S2;c.px=c.x*W;c.py=YY(c.y)})}
+ CL.forEach((c,ci)=>{const S2=stars.filter(s=>s.c===ci).sort((a,b)=>b.r-a.r).slice(0,7);const cx=S2.reduce((a,s)=>a+s.x,0)/S2.length,cy=S2.reduce((a,s)=>a+s.y,0)/S2.length;S2.sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));c.line=S2;c.px=XX(c.x);c.py=YY(c.y);c.ly=c.py-c.sp*1.35-3})}
 function skyDraw(t){if(!skyRun)return;ctx.clearRect(0,0,W,H);
  const sel=skySel;
  if(sel>=0){const c=CL[sel];ctx.strokeStyle='rgba(255,226,170,.55)';ctx.lineWidth=1;ctx.beginPath();c.line.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.closePath();ctx.stroke()}
  for(const s of stars){let a=s.b*(.65+.35*Math.sin(t/1000*s.sp+s.p));if(sel>=0&&s.c!==sel)a*=.28;if(s.c===9)a*=.5;ctx.fillStyle=`rgba(${s.col},${a.toFixed(3)})`;ctx.beginPath();ctx.arc(s.x,s.y,s.c===sel?s.r*1.25:s.r,0,6.283);ctx.fill()}
- ctx.font='11px "Courier Prime", monospace';ctx.textAlign='center';
- CL.forEach((c,i)=>{ctx.fillStyle=`rgba(236,226,204,${i===sel?.95:(sel>=0?.25:.5)})`;ctx.fillText(c.n.replace('The ','').toUpperCase(),c.px,c.py-Math.min(W,H)*.085)});
+ ctx.font=LB+'px "Courier Prime", monospace';ctx.textAlign='center';
+ CL.forEach((c,i)=>{ctx.fillStyle=`rgba(236,226,204,${i===sel?.95:(sel>=0?.25:.5)})`;const lb=c.n.replace('The ','').toUpperCase(),hw=ctx.measureText(lb).width/2+4;ctx.fillText(lb,Math.max(hw,Math.min(W-hw,c.px)),Math.max(LB+2,c.ly))});
  requestAnimationFrame(skyDraw)}
-$('#sky').addEventListener('click',e=>{stop(e);const r=cvs.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;CL.forEach((c,i)=>{const d=Math.hypot(c.px-x,c.py-y);if(d<bd){bd=d;best=i}});if(bd>Math.min(W,H)*.22)return;skySel=best;S.sky=CL[best].n;$('#skyp').innerHTML=`<b>${esc(CL[best].n)}</b>${esc(CL[best].t)}`;$('#skyp').scrollTop=0;playSong(CL[best].s)});
-addEventListener('resize',()=>{if(skyRun)skyBuild()});
+$('#sky').addEventListener('click',e=>{if(!stars)return;const r=cvs.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;CL.forEach((c,i)=>{const d=Math.hypot(c.px-x,c.py-y);if(d<bd){bd=d;best=i}});if(bd>Math.min(W*1.05,H*1.25)*.2)return;stop(e);skySel=best;S.sky=CL[best].n;$('#skyt').innerHTML=`<b>${esc(CL[best].n)}</b>${esc(CL[best].t)}`;$('#skyt').scrollTop=0;playSong(CL[best].s)});
+$('#skynext').addEventListener('click',e=>{stop(e);fwd()});
+let rbq=0;const rebuild=()=>{cancelAnimationFrame(rbq);rbq=requestAnimationFrame(()=>{if(stars)skyBuild()})};
+if(window.ResizeObserver)new ResizeObserver(rebuild).observe($('#skybox'));
+document.fonts&&document.fonts.ready.then(rebuild);
+addEventListener('resize',rebuild);
 
 /* ---------- 3 mirrors ---------- */
 const MIR=[
@@ -511,7 +525,7 @@ function summary(){const rows=[['the first song you kept','The Lamp Is Low'],['y
  $('#wr').innerHTML=`<h2>The Other Side of the Conversation</h2><p class="sub">your year, unwrapped · 2026</p><dl>${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl><div class="foot"><span>2,160 songs</span><span>sincerely, your songs</span></div>`}
 
 const ENTER={
- sky(){if(!stars)requestAnimationFrame(()=>{skyBuild();skyRun=true;requestAnimationFrame(skyDraw)});else if(!skyRun){skyRun=true;requestAnimationFrame(skyDraw)}},
+ sky(){if(!stars)requestAnimationFrame(()=>{skyBuild();if(!stars){setTimeout(()=>{if(cards[cur].dataset.scene==='sky')ENTER.sky()},200);return}skyRun=true;requestAnimationFrame(skyDraw)});else if(!skyRun){skyRun=true;requestAnimationFrame(skyDraw)}},
  letter,summary,
  bright(){bright()}
 };
