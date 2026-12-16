@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Walk Through You</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A walk from night into morning, through the places your songs built.">
+<meta property="og:title" content="A Walk Through You">
+<meta property="og:description" content="A walk from night into morning, through the places your songs built.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1220">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#0e1220;--sky2:#1f2236;--far:#1a1d2c;--mid:#12141f;--near:#0b0c13;--water:#1c2234;--ink:#ece2cc;--lit:#f1d49c;--sign:#d9cdb4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--near)}
+body{margin:0;font:16px/1.5 "Courier Prime","Courier New",monospace;color:var(--ink);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body.locked{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#track{position:relative;width:1px}
+#stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%);color:var(--ink);touch-action:pan-y}
+#stars{position:absolute;inset:0;width:100%;height:70%;pointer-events:none}
+#stars circle{fill:#fff}
+#stars .tw{animation:tw 3.5s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.2}}
+#txt{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 18px) 24px 0;pointer-events:none;z-index:4}
+#txt .col{max-width:620px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+#lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px}
+#count{pointer-events:auto;letter-spacing:.12em;padding:2px 0 6px 10px}
+#ttl{font:italic 500 clamp(24px,6.4vmin,34px)/1.1 "EB Garamond",serif;margin:0 0 10px}
+#body{flex:1;min-height:0;font:400 19px/1.45 "EB Garamond",serif;overflow:hidden}
+#body p{margin:0 0 .6em}
+#body .you{font-style:italic;padding-left:12px;border-left:2px solid currentColor}
+#body .btns{pointer-events:auto;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pill{display:inline-block;padding:10px 16px;border-radius:999px;border:1px solid currentColor;font:14px/1.2 "Courier Prime",monospace;min-height:42px}
+.pill.solid{background:var(--ink);color:var(--sky1);border-color:var(--ink)}
+.fade{animation:fd .9s ease both}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.land{position:absolute;left:0;right:0}
+.land svg{display:block}
+#soil{position:absolute;left:0;right:0;bottom:0;background:var(--near)}
+#walker{position:absolute;width:40px;height:44px;z-index:3;pointer-events:none;transition:transform .2s}
+#walker.back{transform:scaleX(-1)}
+#walker line,#walker circle.h{stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;fill:none}
+#walker circle.h{fill:var(--ink);stroke:none}
+#walker .lg{transform-origin:0px -13px}
+.walking #walker .l1{animation:lg .55s ease-in-out infinite alternate}
+.walking #walker .l2{animation:lg .55s ease-in-out infinite alternate-reverse}
+.walking #walker .a1{animation:lg .55s ease-in-out infinite alternate-reverse}
+#walker .a1{transform-origin:0px -26px}
+@keyframes lg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.walking #walker .bob{animation:bob .275s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.2px)}}
+/* world art */
+.f-far{fill:var(--far)}.f-mid{fill:var(--mid)}.f-near{fill:var(--near)}.f-lit{fill:var(--lit)}.f-water{fill:var(--water)}
+.s-lit{stroke:var(--lit)}.s-mid{stroke:var(--mid)}
+.flick{animation:fl 4s steps(1) infinite}
+@keyframes fl{0%,100%{opacity:1}43%{opacity:.25}47%{opacity:1}71%{opacity:.5}73%{opacity:1}}
+.beam{transform-origin:0px -166px;animation:bm 7s ease-in-out infinite;transform-box:view-box}
+@keyframes bm{0%,100%{transform:scaleX(1);opacity:.55}50%{transform:scaleX(-1);opacity:.55}25%,75%{transform:scaleX(.05);opacity:.15}}
+.smoke circle{fill:var(--ink);animation:sm 6s linear infinite;opacity:0}
+@keyframes sm{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.22}100%{transform:translate(26px,-70px) scale(1.8);opacity:0}}
+.strobe{animation:st 1.6s steps(1) infinite}
+@keyframes st{0%{fill:#e86f8a}25%{fill:#6fa7e8}50%{fill:#f1d49c}75%{fill:#9de0b0}}
+.obj{cursor:pointer}
+.obj .ring{fill:none;stroke:var(--lit);stroke-width:1.5;animation:rg 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.obj.found .ring{display:none}
+@keyframes rg{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.tag{cursor:pointer;font:italic 500 15px "EB Garamond",serif;fill:var(--far);transition:fill .5s}
+.tag.on{fill:var(--lit)}
+.sign text{font:700 9.5px "Courier Prime",monospace;fill:#2a1d14}
+.sign rect{fill:var(--sign)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;z-index:5;pointer-events:none;transition:opacity 1s;text-align:center;color:var(--ink)}
+#hint i{display:block;font-style:normal;font-size:18px;animation:up 1.4s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-6px)}}
+#player{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);height:80px;border-radius:12px;overflow:hidden;z-index:6;opacity:0;transition:opacity .6s}
+body.playing #player{opacity:1}
+#player iframe{display:block;border:0}
+#spfall{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);height:80px;border-radius:12px;z-index:7;display:none;align-items:center;justify-content:center;gap:10px;background:#1b1b1b;color:#f1e8d6;font-size:14px;text-decoration:none}
+body.spfail #spfall{display:flex}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov.on{display:block;animation:fd .8s ease both}
+.ov .in{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 46px) 26px calc(env(safe-area-inset-bottom) + 60px)}
+#intro{background:radial-gradient(ellipse at 50% 30%,#2a2236,#0e1220 70%);color:#ece2cc}
+#intro .in{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;margin:0 0 14px}
+.big{font:italic 500 clamp(36px,10vmin,58px)/1.02 "EB Garamond",serif;margin:0 0 20px}
+.p{font:400 19px/1.5 "EB Garamond",serif;margin:0 0 14px}
+.sm{font-size:13px;opacity:.75;line-height:1.6}
+.go{margin-top:18px;align-self:flex-start;padding:15px 28px;border-radius:999px;background:#ece2cc;color:#0e1220;font-weight:700;letter-spacing:.04em}
+#letter{background:#f1e8d6;color:#2a1d14}
+#letter .p{font-size:19.5px;line-height:1.65}
+#letter .sal{font:italic 500 28px/1.2 "EB Garamond",serif;margin-bottom:18px}
+#summary{background:#2a1d14;color:#f1e8d6}
+.wr{background:#f1e8d6;color:#2a1d14;border-radius:18px;padding:24px 22px 18px;box-shadow:0 30px 50px -24px #000}
+.wr h2{font:italic 500 32px/1.05 "EB Garamond",serif;margin:0 0 4px}
+.wr .sub{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin:0 0 18px}
+.wr dl{margin:0;display:grid;gap:11px}
+.wr dt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+.wr dd{margin:0;font:italic 500 19px/1.3 "EB Garamond",serif}
+.close{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:10px;z-index:21}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body class="locked">
+<div id="track"></div>
+<div id="stage">
+ <svg id="stars" aria-hidden="true"></svg>
+ <div id="txt" aria-live="polite"><div class="col"><p id="lbl"><span id="lbltext"></span><button id="count" aria-label="Hidden songs found">♪ 0 / 7</button></p><h2 id="ttl"></h2><div id="body"></div></div></div>
+ <div id="farwrap" class="land"></div>
+ <div id="mainwrap" class="land"></div>
+ <div id="soil"></div>
+ <svg id="walker" viewBox="-20 -42 40 44" aria-hidden="true"><g class="bob"><line class="lg l1" x1="0" y1="-13" x2="0" y2="0"/><line class="lg l2" x1="0" y1="-13" x2="0" y2="0"/><line x1="0" y1="-13" x2="1" y2="-27"/><line class="a1" x1="0" y1="-26" x2="0" y2="-15"/><circle class="h" cx="1.5" cy="-33" r="5"/><circle cx="0" cy="-15" r="1.6" class="f-lit"/></g></svg>
+ <div id="hint"><i>↑</i>swipe up to walk</div>
+ <div id="player" aria-label="Spotify player"><div id="spx"></div></div>
+ <a id="spfall" target="_blank" rel="noopener">♪ <span>Play this song on Spotify ↗</span></a>
+</div>
+
+<section id="intro" class="ov on">
+ <div class="in">
+  <p class="k">the other side of the conversation</p>
+  <h1 class="big">A walk through you</h1>
+  <p class="p">Every song you kept has been building a place. Tonight you can walk through all of them, from the dark to the morning, the way your autumn went.</p>
+  <p class="sm">Swipe up to walk. Some things along the road glow; touch them, there are songs hidden inside. Headphones, if you have them.</p>
+  <button class="go" id="begin">Start walking</button>
+ </div>
+</section>
+
+<section id="letter" class="ov" aria-label="A letter"><button class="close" data-close>close ✕</button><div class="in" id="lettertext"></div></section>
+<section id="summary" class="ov" aria-label="Your walk"><button class="close" data-close>close ✕</button><div class="in" id="sumtext"></div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+history.scrollRestoration='manual';
+
+/* ---------------- the walk ---------------- */
+const STOPS=[
+ {x:450,n:'A low lamp',s:'4QzZVJc6qPTtTkPem7qZRo',b:[
+  "It's night when you begin, and that seems right. The first song you ever kept was a guitar with nobody singing, saved a little after seven one May morning, before the light was sure of itself.",
+  "The melody isn't really his. Three songwriters lifted it from Ravel, from a piece he wrote as a student and called <em>Pavane for a Dead Princess</em>. A slow dance for someone who isn't there. Maybe everything you kept afterwards was already folded inside it.",
+  "Keep walking. The road runs east, toward morning, through every place your songs have built. The signs along it are the names you gave your playlists. Going this way, you'll watch them turn from a breath back into words."]},
+ {x:1550,n:'The grave by the sea',s:'73uJybGAhwGRD9MZYrOmTY',b:[
+  "The first place is a grave by the sea. Your library began here, in October, and for a while it was almost all one man's: Sufjan Stevens, mourning a mother who left when he was small.",
+  "Maybe you came here for the sadness. No, not quite. You came to learn how to sit beside grief without hurrying it. Before you learned anything else, you learned how to keep someone company in the dark."]},
+ {x:2600,n:'The haunted house',s:'6CAb8TuA5yvfXoNWCUZdgh',b:[
+  "A house where every window is lit and nobody is asleep. The women who live here were told they were too much, and answered by becoming exactly that much, on purpose.",
+  "You're quiet, mostly. But you keep their voices close, the way a careful person keeps a match in a coat pocket. In this house, for once, you're allowed to be too much."]},
+ {x:3650,n:'The lighthouse',s:'55Wm3y6wUy5xS1thd0Zial',b:[
+  "Fog on the water, and a beam turning slowly over it. Julee Cruise, singing words David Lynch wrote for a town that never existed.",
+  "You want to be swept away. But slowly, at night, with someone keeping watch from the shore. That's what dreaming is for you. Not an escape. A light that keeps coming back around.",
+  "Look up. Something in the sky is a colour it shouldn't be."]},
+ {x:4750,n:'The overpass',s:'0Z94dtWElamDwU4NrcGoUR',b:[
+  "Under the overpass the concrete is covered in names. Four of them keep coming back. Touch them.",
+  "You named one of your rooms <em>here we are again</em>. It's the quietest place you built, and the newest.",
+  "It's what people say when grief comes round a second time. It's also what they say when they come back to a place they survived, and find they're taller than they were."]},
+ {x:5850,n:'The tower',s:'4jiM2fAXVOxl4DAx3wraFx',b:[
+  "Before dawn, a stone tower. Old men practising their confessions until they hardened into hymns: Cohen, Dylan, and the women who answered them back.",
+  "You don't come here to worship. You come as an apprentice, to learn how a person can be ruined and still be precise. <em>Suzanne</em> lives in more of your rooms than any other song.",
+  "You keep the same song in two voices: his, walking out the door, and hers, years later, singing it back. Most people choose a side. You want to hear the whole room."]},
+ {x:6950,n:'The island',s:'7dbI4g3m8A0isJVvYk2xdD',b:[
+  "First light, and an island in the north. A young woman crossed Britain with a horse and a cart to reach it, and found the people she'd come for already gone.",
+  "She made one record almost nobody heard, then put her guitar down for thirty years. You keep the ones who were nearly lost. Maybe because you know how easily a quiet person goes unheard. Lately, she's who you reach for first."]},
+ {x:8050,n:'The farmhouse',s:'1Pe4hdraYdTG44U0ZPrI7n',b:[
+  "A farmhouse, smoke from the chimney. A girl raised in vans and borrowed rooms, who sings about a dragon the way you'd talk about a dog asleep by the stove. You gave her a playlist with her own name on it.",
+  "Here you're allowed to be strange and gentle at the same time. One guitar, a voice close to the ear, nothing performed. You trust what's handmade. You trust the take where the voice breaks."]},
+ {x:9150,n:'The bedroom window',s:'2qmmnbJ9JR3f7vofbyje5r',b:[
+  "Morning, and a bedroom window. The brightest corner of your music. Here you're nobody's apprentice and nobody's keeper.",
+  "An old soul doesn't have to skip the part where it's young. You're allowed this too: a slow dance in a small room, and nothing to prove."]},
+ {x:10250,n:'The street',s:'11VwZwNF29HrqwalYUMitb',b:[
+  "Then the street, in daylight. The newest songs you kept, and the only loud ones: Patti Smith, the Velvet Underground. You saved <em>Horses</em> one morning in December, before it was light.",
+  "That isn't someone going under. It's someone opening the windows one at a time, carefully, so nothing on the table blows away. Your autumn ran the wrong way round: darkest at the start, brightest at the end."]},
+ {x:11350,n:'A café with a low lamp',s:'7pdmBld4yW3WIUkrxHyb5r',b:[
+  "At the end of the street there's a small café, a record player, and a lamp in the window, turned low. You've been walking toward it all along.",
+  "<em>Here we are again</em>, you wrote. Yes. Here you are, at the place you came through, and you're taller than the last time you stood here.<div class='btns'><button class='pill solid' data-act='letter'>Read the letter left for you</button><button class='pill' data-act='summary'>See your walk</button></div>"]}
+];
+const OBJ={
+ pink:{x:3950,t:'Pink Moon',a:'Nick Drake',s:'4KROoGIaPaR1pBHPnR3bwC',
+  st:"Late October 1971. A young man and one engineer, the only person in the business he still trusted, in an empty London studio from eleven at night. Two nights. One guitar, and a single line of piano over the title song. Then he handed the tapes over, and it was almost the last thing he made.",
+  you:"You trust what is said late, plainly, to one person who won't make a fuss about it. You'd rather be understood by one listener than applauded by a room."},
+ bars:{x:4330,t:'Between the Bars',a:'Elliott Smith',s:'1JbUMtVkQuaAPdHOvncVTm',
+  st:"A whisper, doubled so it sounds like two people agreeing to be sad together. It plays in <em>Good Will Hunting</em>, through the life of a boy so brilliant and so guarded he would rather leave first than ever be left.",
+  you:"You'd recognise him. Not the genius: the guard. There's a door in you that stays shut because it's safer, and part of why you love these songs is that they sound like someone knocking on it gently, and not minding if you don't answer yet."},
+ diamonds:{x:6230,t:'Diamonds and Rust',a:'Joan Baez',s:'4O0sGJdqpHMaWz7KoVd7tb',
+  st:"Ten years after it ended, her phone rang. He was calling from a booth, singing her the words of a new song of his, as if no time had passed. She put the phone down and wrote this instead: the ghost of a voice, and everything it brought back.",
+  you:"You're the one who answers the phone. You let the past speak in its own voice, and then you tell your side of it, kindly and without lying. You keep both. The diamond and the rust."},
+ dogs:{x:8380,t:'I Bet on Losing Dogs',a:'Mitski',s:'2Co0IjcLTSHMtodwD4gzfg',
+  st:"A song about loving someone you already know you'll lose, and choosing them anyway, with your eyes open. It's the only song you ever placed in the same playlist twice.",
+  you:"Maybe it was an accident of the hand. But the hand goes where the heart already is. You expect love to cost more than it pays, and you love anyway, on purpose. That's the bravest thing in your library."},
+ pressure:{x:9470,t:'Under Pressure',a:'Queen & David Bowie',s:'07o8jGcCmt8wUlYtvPefZs',
+  st:"In <em>Aftersun</em> a father dances with his daughter on the last night of a holiday, under strobe light, while the song slows and comes apart around them. Years later she's still in that room, trying to reach him.",
+  you:"You filed it under <em>keeping head up</em>. That may be the most <em>Aftersun</em> thing a person could do: to know a memory can be the happiest and the saddest at once, and to keep it anyway, for courage."},
+ comehere:{x:10560,t:'Come Here',a:'Kath Bloom',s:'5nkCKQrXBC6mvyOrBpgCDF',
+  st:"Vienna, in <em>Before Sunrise</em>. Two strangers squeeze into a record shop's listening booth and the needle drops on this song. The actors hadn't heard it before the take, so what you see is true: two people trying not to look at each other, failing, looking away again.",
+  you:"That's how you'd fall in love, if you're honest. Not with speeches. In a small room, a song doing the talking, both of you pretending to look at something else."},
+ yume:{x:11430,t:'Yume Utsutsu',a:'Lamp',s:'1GTC0DN9LGOdP0NdvoHyX7',
+  st:"A Tokyo band that sounds like a jazz café at two in the morning: soft bossa nova, voices close to the ear, the coffee going cold. The title means the state between dreaming and waking. Years after it came out, strangers everywhere found it at once, as if they'd all been half asleep together.",
+  you:"This is where you live more than you admit. Not in the dream and not in the day, but in the blur between them, where a feeling doesn't have to be named yet. The same light as the first song you ever kept."}
+};
+const BOY={t:'One boy',a:'sign crushes motorist · Dead Calm · Take Care · Birth Day',s:'3xhFURdfx2vhCLeH4S5W9h',
+ st:"They're all the same person: a young man from Ireland who has made music under more than a dozen names. Two in every five songs in your quietest room are his. Of everyone you keep, he's the closest to your own age.",
+ you:"You weren't drawn to a sound. You were drawn to someone who has to keep changing his name in order to keep speaking, the way some of us can only say the true thing in a borrowed voice."};
+const SIGNS=[[980,'эээ'],[2100,'sh'],[3150,"Maybe it's not that bad"],[4120,'here we are again'],[5300,'melancholy'],[6420,'🕊️'],[7400,'keeping head up'],[7760,'Adrianne_lenker'],[9800,'fresh']];
+const XS=330,XE=11330,WMIN=-900,WMAX=12900,LH=300;
+const gr=x=>250+6*Math.sin(x/520)+3*Math.sin(x/190+1.3);
+
+/* ---------------- palette over the walk ---------------- */
+const PAL=[
+ [0,   ['#0b0f1c','#1c1f33','#191c2b','#111320','#0a0b12','#1a2033','#ece2cc','#f1d49c','#b9ad96']],
+ [.38, ['#121a33','#3a3352','#22253b','#171a2b','#0f1019','#232a44','#ece2cc','#f1d49c','#c4b8a0']],
+ [.55, ['#2e3a66','#b5797a','#4c4560','#2b2638','#1d1824','#4a4a6a','#fff3e2','#ffd9a0','#d9cdb4']],
+ [.7,  ['#7f9cc0','#f0c49a','#9b8a8c','#5f4c50','#3e3036','#8aa0b8','#2a1d14','#ffe1a8','#efe4cf']],
+ [.86, ['#b8d0e0','#f6e2c0','#b8ab9e','#7d6a5c','#5a4838','#a9c0cf','#2a1d14','#ffe8b8','#f4ecdc']],
+ [1,   ['#cfe0e8','#f3eadb','#c8bdac','#8e7a66','#6b5442','#bcd0da','#2a1d14','#fff0c8','#f6f0e4']]];
+const VARS=['sky1','sky2','far','mid','near','water','ink','lit','sign'];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixc=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function palette(p){let i=0;while(i<PAL.length-2&&p>PAL[i+1][0])i++;const [p0,a]=PAL[i],[p1,b]=PAL[i+1],t=Math.max(0,Math.min(1,(p-p0)/(p1-p0)));const r=document.documentElement.style;VARS.forEach((v,k)=>r.setProperty('--'+v,mixc(a[k],b[k],t)));const sk=hx(mixc(a[0],b[0],t)),L=(.2126*sk[0]+.7152*sk[1]+.0722*sk[2])/255;r.setProperty('--ink',L>.42?'#2a1d14':'#f4ecdc');$('meta[name=theme-color]').content=mixc(a[0],b[0],t);$('#stars').style.opacity=Math.max(0,1-p/.55)}
+
+/* ---------------- drawing ---------------- */
+function groundPath(a,b,step){let d=`M${a},${LH+40}`;for(let x=a;x<=b;x+=step)d+=`L${x},${gr(x).toFixed(1)}`;return d+`L${b},${LH+40}Z`}
+function glow(x,y,r,o=.85){return`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gl)" opacity="${o}"/>`}
+function win(x,y,w,h,cls=''){return`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="f-lit ${cls}"/>`}
+function sign(x,t){const g=gr(x),w=Math.max(26,t.length*6.2+12);return`<g class="sign" transform="translate(${x},${g})"><rect x="-1.5" y="-40" width="3" height="40" class="f-mid"/><rect x="${-w/2}" y="-52" width="${w}" height="16" rx="2"/><text x="0" y="-41" text-anchor="middle">${esc(t)}</text></g>`}
+function obj(id,inner,cx,cy,r){return`<g class="obj" data-o="${id}" role="button" aria-label="A hidden song">${inner}<circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx}" cy="${cy}" r="${r+14}" fill="transparent"/></g>`}
+function T(x,body){return`<g transform="translate(${x},${gr(x).toFixed(1)})">${body}</g>`}
+function world(){
+ let s=`<defs><radialGradient id="gl"><stop offset="0" stop-color="var(--lit)" stop-opacity=".9"/><stop offset=".35" stop-color="var(--lit)" stop-opacity=".35"/><stop offset="1" stop-color="var(--lit)" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="var(--lit)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lit)" stop-opacity="0"/></linearGradient></defs>`;
+ // lamp + bench
+ s+=T(450,`${glow(0,-66,34)}<rect x="-2" y="-66" width="4" height="66" class="f-mid"/><path d="M-9 -66h18l-4-9h-10z" class="f-mid"/><circle cx="0" cy="-63" r="3.5" class="f-lit"/><path d="M22 -14h40v4h-40zM24 -10h3v10h-3zM57 -10h3v10h-3zM22 -24h40v3h-40z" class="f-mid"/>`);
+ // grave by the sea
+ s+=T(1480,`<path d="M-70 0c20-30 60-40 120-34c40 4 60 20 80 34z" class="f-mid"/><path d="M-10 -26v-26h-9v-6h9v-8h6v8h9v6h-9v26z" class="f-mid"/><rect x="18" y="-40" width="14" height="18" rx="7" class="f-mid"/><path d="M80 -18c-2-30-14-52-36-70c18 6 30 2 44-6c-12 14-10 30-2 44c-10-4-12 10-6 32z" class="f-mid"/>`);
+ // haunted house
+ s+=T(2600,`<rect x="-62" y="-90" width="124" height="90" class="f-mid"/><path d="M-72 -90L0 -142L72 -90z" class="f-mid"/><rect x="38" y="-150" width="30" height="62" class="f-mid"/><path d="M33 -150L53 -188L73 -150z" class="f-mid"/>
+  ${win(-48,-74,14,20)}${win(-20,-74,14,20,'flick')}${win(8,-74,14,20)}${win(46,-136,10,14)}${win(-48,-40,14,20)}${win(28,-40,14,20,'flick')}${win(-6,-120,12,14)}<rect x="-8" y="-34" width="16" height="34" class="f-near"/>`);
+ // lighthouse
+ s+=T(3650,`<path class="beam" d="M0 -166L340 -205L340 -128z" fill="url(#bg)"/><path d="M-60 0c10-14 30-22 60-22s46 10 66 22z" class="f-mid"/><path d="M-16 -18L16 -18L10 -156L-10 -156z" class="f-mid"/><rect x="-15" y="-160" width="30" height="5" class="f-mid"/>${glow(0,-168,30)}<rect x="-8" y="-178" width="16" height="18" class="f-lit"/><path d="M-11 -178L0 -192L11 -178z" class="f-mid"/>
+  <path d="M-140 4h60M-60 10h80M40 6h90M100 12h60" stroke="var(--lit)" stroke-opacity=".35" stroke-width="1.4" fill="none"/>`);
+ // pink moon (sky)
+ s+=obj('pink',`<circle cx="${OBJ.pink.x}" cy="48" r="34" fill="#e7a3b3" opacity=".22"/><circle cx="${OBJ.pink.x}" cy="48" r="15" fill="#e7a3b3"/>`,OBJ.pink.x,48,15);
+ // bar
+ s+=obj('bars',T(OBJ.bars.x,`<rect x="-38" y="-62" width="76" height="62" class="f-mid"/><path d="M-44 -62h88l-6-8h-76z" class="f-mid"/>${win(-26,-44,22,18)}<rect x="8" y="-38" width="16" height="38" class="f-near"/><text x="0" y="-48" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="11" fill="#e86f8a" class="flick">BAR</text>`),OBJ.bars.x,gr(OBJ.bars.x)-40,22);
+ // overpass
+ {const x=4750,g=gr(x);s+=`<g transform="translate(${x},${g.toFixed(1)})"><rect x="-280" y="-118" width="560" height="22" class="f-mid"/><rect x="-282" y="-122" width="564" height="5" class="f-mid"/>
+  ${[-210,0,210].map(px=>`<rect x="${px-14}" y="-96" width="28" height="96" class="f-mid"/>`).join('')}
+  <rect x="96" y="-96" width="3" height="96" class="f-mid"/>${glow(97,-92,26,.6)}
+  <text class="tag" data-t="0" x="-250" y="-102" transform="rotate(-3 -250 -102)">sign crushes motorist</text>
+  <text class="tag" data-t="1" x="-232" y="-40" transform="rotate(-7 -232 -40)">Dead Calm</text>
+  <text class="tag" data-t="2" x="-26" y="-56" transform="rotate(4 -26 -56)">Take Care</text>
+  <text class="tag" data-t="3" x="180" y="-30" transform="rotate(-5 180 -30)">Birth Day</text>
+  <text id="oneboy" x="0" y="-20" text-anchor="middle" font-family="EB Garamond" font-style="italic" font-size="17" fill="var(--lit)" opacity="0">one boy</text></g>`}
+ // tower
+ s+=T(5850,`<rect x="-32" y="-184" width="64" height="184" class="f-mid"/>${[-32,-16,0,16].map(c=>`<rect x="${c}" y="-196" width="10" height="13" class="f-mid"/>`).join('')}<rect x="-40" y="-186" width="80" height="6" class="f-mid"/>${glow(4,-136,22,.7)}${win(-2,-146,12,18)}<path d="M-10 0v-24a10 10 0 0 1 20 0v24z" class="f-near"/>`);
+ // phone booth
+ s+=obj('diamonds',T(OBJ.diamonds.x,`${glow(0,-30,30,.5)}<rect x="-12" y="-62" width="24" height="62" class="f-mid"/><rect x="-14" y="-66" width="28" height="6" class="f-mid"/><rect x="-8" y="-54" width="16" height="36" class="f-lit" opacity=".85"/><rect x="-1" y="-54" width="2" height="36" class="f-mid"/>`),OBJ.diamonds.x,gr(OBJ.diamonds.x)-36,20);
+ // island: horse & cart, water, bridge, island cottage
+ s+=T(6470,`<g class="f-mid"><path d="M-40 -30h44v-10h-44z"/><circle cx="-26" cy="-14" r="13" fill="none" stroke="var(--mid)" stroke-width="3"/><path d="M4 -34l30 4"/><path d="M30 -40c4-10 22-12 30-6c6 4 10 0 14-8l6 3l-6 14c-4 4-8 2-10 4v20h-4v-18h-22v18h-4v-18c-6-2-6-10-4-13z"/></g><path d="M4 -34L34 -34" stroke="var(--mid)" stroke-width="2"/>`);
+ {const a=6600,b=7300;let d='';for(let x=a;x<=b;x+=10)d+=`L${x},${(gr(x)+1).toFixed(1)}`;s+=`<path d="M${a},${LH+40}${d}L${b},${LH+40}Z" class="f-water"/>`;
+  s+=`<path d="M6640 ${gr(6640)+10}h50M6780 ${gr(6780)+16}h70M6980 ${gr(6980)+8}h60M7160 ${gr(7160)+14}h60" stroke="var(--lit)" stroke-opacity=".4" stroke-width="1.3" fill="none"/>`;
+  s+=`<path d="M${a} ${gr(a).toFixed(1)}`;for(let x=a;x<=b;x+=20)s+=`L${x},${(gr(x)-3).toFixed(1)}`;s+=`" stroke="var(--mid)" stroke-width="4" fill="none"/>`;
+  for(let x=a+20;x<b;x+=70)s+=`<rect x="${x}" y="${(gr(x)-3).toFixed(1)}" width="4" height="24" class="f-mid"/>`;}
+ s+=`<g transform="translate(6990,${(gr(6990)-6).toFixed(1)})"><path d="M-130 0c30-40 90-56 150-50c50 6 90 26 110 50z" class="f-mid"/><rect x="-30" y="-58" width="44" height="28" class="f-mid"/><path d="M-36 -58L-8 -78L20 -58z" class="f-mid"/>${win(-20,-50,9,9)}<path d="M60 -36c-2-20 0-30 8-40c-12-4-14-18-2-24c4-10 18-10 22 0c12 2 12 18 2 22c6 12 6 26 2 42z" class="f-mid"/></g>`;
+ // farmhouse, barn, fence, smoke
+ s+=T(8050,`<g class="smoke">${[0,1,2,3].map(i=>`<circle cx="30" cy="-108" r="7" style="animation-delay:${i*1.5}s"/>`).join('')}</g><rect x="22" y="-110" width="12" height="30" class="f-mid"/><rect x="-55" y="-62" width="110" height="62" class="f-mid"/><path d="M-64 -62L0 -100L64 -62z" class="f-mid"/>${win(-40,-46,14,16)}${win(24,-46,14,16)}<rect x="-8" y="-32" width="16" height="32" class="f-near"/>
+  <path d="M90 0v-60l26-20h40l26 20v60z" class="f-mid"/><path d="M-160 -16h100M-160 -8h100" stroke="var(--mid)" stroke-width="2.5"/>${[-160,-135,-110,-85,-60].map(px=>`<rect x="${px}" y="-22" width="4" height="22" class="f-mid"/>`).join('')}`);
+ s+=obj('dogs',T(OBJ.dogs.x,`<path d="M-12 0c-2-10 0-18 6-22c-2-6 0-12 6-14l4-6l2 6c6 2 8 8 6 12l-6 2c4 6 6 14 4 22zM-12 0c-8 0-12-4-10-8" class="f-mid"/>`),OBJ.dogs.x,gr(OBJ.dogs.x)-18,16);
+ // bedroom house
+ s+=T(9150,`<rect x="-48" y="-112" width="96" height="112" class="f-mid"/><path d="M-56 -112L0 -150L56 -112z" class="f-mid"/>${glow(-4,-76,30,.6)}<rect x="-26" y="-96" width="44" height="34" class="f-lit"/><path d="M-26 -79h44M-4 -96v34" stroke="var(--mid)" stroke-width="2.5"/><path d="M8 -62c0-10 6-14 6-20c4 4 4 12 0 20z" class="f-mid"/>${win(-30,-40,14,16)}<rect x="12" y="-36" width="16" height="36" class="f-near"/>`);
+ s+=obj('pressure',T(OBJ.pressure.x,`<rect x="-36" y="-150" width="72" height="150" class="f-mid"/>${[-128,-96,-64].map((y,i)=>`<rect x="-24" y="${y}" width="16" height="18" class="f-lit" opacity="${.35+i*.1}"/><rect x="8" y="${y}" width="16" height="18" class="f-lit" opacity=".3"/>`).join('')}<rect x="8" y="-128" width="16" height="18" class="strobe"/><rect x="-8" y="-36" width="16" height="36" class="f-near"/>`),OBJ.pressure.x,gr(OBJ.pressure.x)-119,18);
+ // street
+ [[9980,70,130],[10070,60,96],[10150,70,150],[10360,80,120],[10660,66,140],[10740,60,104]].forEach(([x,w,h])=>{s+=T(x,`<rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" class="f-mid"/>${win(-w/2+10,-h+16,12,14)}${win(w/2-22,-h+16,12,14)}${win(-w/2+10,-h+44,12,14)}<rect x="${-w/2+8}" y="-34" width="${w-16}" height="20" class="f-lit" opacity=".5"/>`)});
+ [10010,10300,10620,10900].forEach(x=>{s+=T(x,`${glow(10,-76,20,.6)}<rect x="-1.5" y="-80" width="3" height="80" class="f-mid"/><path d="M0 -80h12v4h-12z" class="f-mid"/><circle cx="10" cy="-74" r="3" class="f-lit"/>`)});
+ s+=obj('comehere',T(OBJ.comehere.x,`<rect x="-50" y="-110" width="100" height="110" class="f-mid"/><rect x="-46" y="-96" width="92" height="16" fill="var(--sign)"/><text x="0" y="-84" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="11" fill="#2a1d14">RECORDS</text>${glow(-14,-40,30,.55)}<rect x="-38" y="-66" width="46" height="48" class="f-lit"/><rect x="-27" y="-50" width="5" height="18" class="f-mid"/><circle cx="-24.5" cy="-55" r="3.5" class="f-mid"/><rect x="-12" y="-50" width="5" height="18" class="f-mid"/><circle cx="-9.5" cy="-55" r="3.5" class="f-mid"/><rect x="18" y="-42" width="18" height="42" class="f-near"/>`),OBJ.comehere.x,gr(OBJ.comehere.x)-44,26);
+ // kissa
+ s+=obj('yume',T(OBJ.yume.x,`<rect x="-60" y="-96" width="120" height="96" class="f-mid"/><path d="M-66 -64h132l-8 14h-116z" fill="#a4473a"/><path d="M-50 -64l-6 14M-30 -64l-4 14M-10 -64l-2 14M10 -64v14M30 -64l2 14M50 -64l4 14" stroke="var(--sign)" stroke-width="5"/><rect x="-40" y="-90" width="80" height="18" fill="var(--sign)"/><text x="0" y="-77" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="11" fill="#2a1d14">喫茶 · KISSA</text>${glow(-18,-26,30)}<rect x="-44" y="-44" width="54" height="34" class="f-lit" opacity=".75"/><path d="M-24 -12v-12M-32 -24h16l-4-8h-8z" stroke="var(--mid)" stroke-width="2.5" fill="var(--mid)"/><rect x="22" y="-46" width="20" height="46" class="f-near"/>`),OBJ.yume.x,gr(OBJ.yume.x)-30,26);
+ SIGNS.forEach(([x,t])=>s+=sign(x,t));
+ // grass tufts
+ for(let x=WMIN+40;x<WMAX;x+=57+((x*7)%41)){const g=gr(x);s+=`<path d="M${x} ${g+1}l-3-8M${x} ${g+1}l1-10M${x} ${g+1}l4-7" stroke="var(--near)" stroke-width="1.6"/>`}
+ s+=`<path d="${groundPath(WMIN,WMAX,30)}" class="f-near"/>`;
+ return s}
+function farWorld(c){const a=Math.floor(WMIN*.4)-200,b=Math.ceil(WMAX*.4)+1600;const seas=[[1520,190],[3650,230],[6950,260]].map(([x,r])=>[x*.4+c,r]);
+ const sea=f=>{let m=0;for(const[x,r]of seas){const d=Math.abs(f-x);if(d<r)m=Math.max(m,1);else if(d<r+90)m=Math.max(m,1-(d-r)/90)}return m*m*(3-2*m)};
+ let d=`M${a},${LH+40}`,w='';for(let f=a;f<=b;f+=14){const h=200+18*Math.sin(f/90)+11*Math.sin(f/37+2)+6*Math.sin(f/13);const m=sea(f);d+=`L${f},${(h*(1-m)+240*m).toFixed(1)}`}
+ seas.forEach(([x,r])=>{w+=`<rect x="${x-r-40}" y="238" width="${2*r+80}" height="80" class="f-water"/><path d="M${x-r+20} 246h40M${x-30} 252h70M${x+r-90} 248h50" stroke="var(--lit)" stroke-opacity=".35" stroke-width="1.2"/>`});
+ return{a,b,svg:w+`<path d="${d}L${b},${LH+40}Z" class="f-far"/>`}}
+
+/* ---------------- layout ---------------- */
+let vw,vh,s,landTop,landH,WSX,scrollLen,fa;
+function layout(){vw=innerWidth;vh=innerHeight;
+ const txtH=Math.max(180,Math.min(vh*.47,420));landTop=txtH-Math.min(50,vh*.06);const bottom=96;landH=Math.max(130,vh-bottom-landTop);s=landH/LH;WSX=Math.round(vw*(vw>700?.36:.3));
+ $('#txt').style.height=landTop+'px';
+ const mw=$('#mainwrap');mw.style.top=landTop+'px';mw.innerHTML=`<svg id="msvg" width="${vw}" height="${Math.ceil((LH+40)*s)}" viewBox="0 0 ${(vw/s).toFixed(2)} ${LH+40}">${world()}</svg>`;
+ const F=farWorld(.6*WSX/s);fa=F.a;const fw=$('#farwrap');fw.style.top=landTop+'px';fw.innerHTML=`<svg id="fsvg" width="${vw}" height="${Math.ceil((LH+40)*s)}" viewBox="0 0 ${(vw/s).toFixed(2)} ${LH+40}">${F.svg}</svg>`;
+ $('#soil').style.top=(landTop+LH*s-2)+'px';
+ $('#walker').style.width=(40*s)+'px';$('#walker').style.height=(44*s)+'px';$('#walker').style.left=(WSX-20*s)+'px';
+ $('#hint').style.top=(landTop+landH*.35)+'px';
+ buildMap();scrollLen=Math.round(CUM[CUM.length-1]*s*.85);$('#track').style.height=(scrollLen+vh)+'px';
+ bindArt();last=-1;update(true)}
+let stars='';for(let i=0;i<90;i++){const x=(Math.sin(i*12.9898)*43758.5453%1+1)%1,y=(Math.sin(i*78.233)*12345.678%1+1)%1;stars+=`<circle cx="${(x*100).toFixed(2)}%" cy="${(y*100).toFixed(2)}%" r="${(.5+((i*37)%10)/10).toFixed(1)}" ${i%3?'':'class="tw" style="animation-delay:'+(i%7)*.5+'s"'} opacity="${(.35+((i*53)%60)/100).toFixed(2)}"/>`}$('#stars').innerHTML=stars;
+
+/* ---------------- slow down near places ---------------- */
+const ZA=300,ZB=140,STEP=10;let CUM=[];
+function wgt(x){let w=1;for(const st of STOPS){const a=st.x-ZA,b=st.x+ZB;let m=0;if(x>=a&&x<=b)m=1;else if(x>a-80&&x<a)m=(x-(a-80))/80;else if(x>b&&x<b+80)m=1-(x-b)/80;w=Math.max(w,1+2.6*m)}return w}
+function buildMap(){CUM=[0];for(let x=XS;x<XE;x+=STEP)CUM.push(CUM[CUM.length-1]+wgt(x+STEP/2)*STEP)}
+function xAt(u){let lo=0,hi=CUM.length-1;if(u<=0)return XS;if(u>=CUM[hi])return XE;while(hi-lo>1){const m=(lo+hi)>>1;if(CUM[m]<=u)lo=m;else hi=m}return XS+(lo+(u-CUM[lo])/(CUM[hi]-CUM[lo]))*STEP}
+/* ---------------- state ---------------- */
+let wx=XS,last=-1,stopI=-1,beatI=-1,mode=null,modeX=0,songT=0,dir=1,found=new Set(),tags=new Set(),walkT=0,started=false;
+function current(x){let i=0;for(let k=0;k<STOPS.length;k++)if(x>=STOPS[k].x-ZA)i=k;const st=STOPS[i],n=st.b.length,lo=Math.max(XS,st.x-ZA),hi=Math.min(XE,st.x+ZB);let b=Math.floor((x-lo)/(hi-lo)*n);return[i,Math.max(0,Math.min(n-1,b))]}
+function show(lbl,ttl,html){$('#lbltext').textContent=lbl;$('#ttl').textContent=ttl;const b=$('#body');b.innerHTML=html;[$('#ttl'),b].forEach(e=>{e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')});fit()}
+function fit(){const b=$('#body');let f=Math.min(20,Math.max(16,vw/22));b.style.fontSize=f+'px';while(b.scrollHeight>b.clientHeight+1&&f>12.5){f-=.5;b.style.fontSize=f+'px'}}
+function update(force){const y=scrollY,p=scrollLen?Math.max(0,Math.min(1,y/scrollLen)):0;const nx=xAt(p*CUM[CUM.length-1]);if(nx<wx-1)dir=-1;else if(nx>wx+1)dir=1;wx=nx;
+ const cam=wx-WSX/s;const vbw=(vw/s).toFixed(2);$('#msvg').setAttribute('viewBox',`${cam.toFixed(1)} 0 ${vbw} ${LH+40}`);$('#fsvg').setAttribute('viewBox',`${(cam*.4).toFixed(1)} 0 ${vbw} ${LH+40}`);
+ $('#walker').style.top=(landTop+(gr(wx)+2)*s-44*s)+'px';$('#walker').classList.toggle('back',dir<0);
+ palette((wx-XS)/(XE-XS));
+ if(mode&&Math.abs(wx-modeX)>260)mode=null;
+ const[i,b]=current(wx);
+ if(!mode&&(force||i!==stopI||b!==beatI)){const st=STOPS[i];show(i===0?'you begin':'a place you live',st.n,`<p>${st.b[b]}</p>`)}
+ if(i!==stopI){stopI=i;clearTimeout(songT);if(started)songT=setTimeout(()=>playSong(STOPS[i].s),900)}
+ beatI=b;
+ if(y>20)$('#hint').style.opacity=0}
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()});document.body.classList.add('walking');clearTimeout(walkT);walkT=setTimeout(()=>document.body.classList.remove('walking'),160)},{passive:true});let raf=0;
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-vw)>2||Math.abs(innerHeight-vh)>80){const p=scrollLen?scrollY/scrollLen:0;layout();scrollTo(0,p*scrollLen)}},150)});
+
+/* ---------------- interactions ---------------- */
+function showObj(o,id){mode=id;modeX=wx;show('a hidden song',o.t,`<p style="font-family:'Courier Prime',monospace;font-size:.72em;letter-spacing:.06em;opacity:.8;margin-bottom:.5em">${esc(o.a)}</p><p>${o.st}</p><p class="you">${o.you}</p>`);playSong(o.s)}
+function bindArt(){
+ $$('.obj').forEach(g=>{if(found.has(g.dataset.o))g.classList.add('found');g.addEventListener('click',()=>{const id=g.dataset.o;found.add(id);g.classList.add('found');$('#count').textContent=`♪ ${found.size} / 7`;showObj(OBJ[id],id)})});
+ $$('.tag').forEach(t=>{if(tags.has(t.dataset.t))t.classList.add('on');t.addEventListener('click',()=>{tags.add(t.dataset.t);t.classList.add('on');if(tags.size===4)boy()})});
+ if(tags.size===4)boy(true)}
+function boy(quiet){$$('.tag').forEach(t=>t.style.opacity=.25);$('#oneboy').setAttribute('opacity','1');if(!quiet)showObj(BOY,'boy')}
+$('#count').addEventListener('click',()=>{mode='hint';modeX=wx;show('hidden songs',`${found.size} of 7 found`,`<p>Seven things along the road are glowing softly: in the sky, by the roadside, in windows. Each one holds a song that knows you a little too well. Touch them when you pass.</p>`)});
+$('#body').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='letter')openLetter();if(a.dataset.act==='summary')openSummary()});
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.ov').classList.remove('on');document.body.classList.remove('locked')}));
+function openOv(id){$(id).classList.add('on');$(id).scrollTop=0;document.body.classList.add('locked')}
+function openLetter(){const P=[['sal','Dear one with the low lamp,'],
+ ['p','I have walked a long time through your rooms. Let me tell you what I saw, plainly, the way the people you read would tell it.'],
+ ['p','There was a tower, and old men in it practising their confessions until the confessions turned into hymns. There was an island in the north where a woman arrived with a horse and a cart and found the people she had come for already gone, and stayed anyway. There was a farmhouse with a girl in it who sang about a dragon as if it were a dog asleep by the stove. And there was an overpass, and under it a boy who changed his name each time the grief found him.'],
+ ['p',"You don't say what you feel. You write эээ. You write sh. You hang a dove over a door, and behind the door you keep songs about war. That isn't a failure. It's a kind of care. It's only slow."],
+ ['p','Your whole library is the one who stayed: in the room, by the phone, with the record still turning. Staying is not the same as being left behind. Sometimes it is the most faithful thing a person can do.'],
+ ['p','You keep the twelfth take, the one that falls apart. I understand why. A person is most themselves just before they get it right.'],
+ ['p',"So many of the people you keep were barely heard in their own lifetimes. Nick Drake. Vashti Bunyan. A professor in a novel nobody read for fifty years. Maybe you keep them because you're afraid of going unheard yourself. You won't. Somebody is reading you now."],
+ ['p',"In October you were living inside songs about the dead. In November you went back half a century and found that the old ones had crossed the same country and come out the other side. In December, before it was light, you saved Horses. You walked backwards into the bright."],
+ ['p',"Keep the lamp low if you like it low. Only don't mistake low for out. And when someone, someday, stands with you in a small booth while a song plays and neither of you knows where to look, don't look away. Let them hear what you hear. You've been practising for it your whole life."],
+ ['sm','— a reader of your library']];
+ $('#lettertext').innerHTML=P.map(x=>`<p class="${x[0]==='sal'?'sal':x[0]==='sm'?'sm':'p'}">${esc(x[1])}</p>`).join('')+`<button class="pill" style="margin-top:14px" data-go="summary">See your walk →</button>`;
+ $('#lettertext [data-go]').onclick=()=>{$('#letter').classList.remove('on');openSummary()};openOv('#letter');playSong('5nkCKQrXBC6mvyOrBpgCDF')}
+function openSummary(){const f=[...found].map(k=>OBJ[k].t);const rows=[['you began','by a low lamp, at night'],['the first song you kept','The Lamp Is Low'],['you walked through','a grave by the sea · a haunted house · a lighthouse · an overpass · a tower · an island · a farmhouse · a bedroom window · the street'],['hidden songs you found',f.length?`${f.length} of 7: ${f.join(', ')}`:'none yet. Walk back; they glow.'],['your weather','melancholy, in a bright key'],['you arrived','at a café with the lamp still on, in the morning']];
+ $('#sumtext').innerHTML=`<div class="wr"><h2>A walk through you</h2><p class="sub">the other side of the conversation</p><dl>${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div>
+ <p class="sm" style="text-align:center;margin:18px 0 14px">Screenshot it if you want to keep it.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="pill" id="share">Share the walk</button><button class="pill" id="again">Walk back to the start</button></div>`;
+ $('#share').onclick=async()=>{const u=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'A walk through you',url:u});else{await navigator.clipboard.writeText(u);$('#share').textContent='Link copied'}}catch(e){}};
+ $('#again').onclick=()=>{$('#summary').classList.remove('on');document.body.classList.remove('locked');scrollTo({top:0,behavior:'smooth'})};
+ openOv('#summary');playSong('4Hu4Cg35qxh3Uz7PAGj8de')}
+
+/* ---------------- music ---------------- */
+let ctrl=null,apiLoading=false,pending=null,curSong=null,ready=false,failT=0;
+function playSong(id){if(!id||id===curSong)return;curSong=id;const uri='spotify:track:'+id;document.body.classList.add('playing');$('#spfall').href='https://open.spotify.com/track/'+id;
+ if(ctrl){ctrl.loadUri(uri);ctrl.play();return}
+ pending=uri;if(apiLoading)return;apiLoading=true;failT=setTimeout(()=>{if(!ready)document.body.classList.add('spfail')},9000);
+ window.onSpotifyIframeApiReady=api=>{api.createController($('#spx'),{uri:pending,width:'100%',height:80},c=>{ctrl=c;c.addListener('ready',()=>{ready=true;document.body.classList.remove('spfail');try{c.play()}catch(e){}})})};
+ const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;sc.onerror=()=>document.body.classList.add('spfail');document.body.appendChild(sc)}
+
+$('#begin').addEventListener('click',()=>{started=true;$('#intro').classList.remove('on');document.body.classList.remove('locked');playSong(STOPS[0].s);stopI=0});
+window.walkTo=x=>{let u=0;for(let k=0;k<CUM.length;k++)if(XS+k*STEP<=x)u=CUM[k];scrollTo(0,u*s*.85)};
+scrollTo(0,0);layout();document.fonts&&document.fonts.ready.then(()=>fit());
+}
+</script>
+</body>
+</html>
